@@ -489,7 +489,8 @@ dl.kv dd { margin: 0; }
 .tutor-fab { width: 44px; height: 44px; border-radius: 14px; border: 2px solid var(--purple); background: var(--purple-soft); display: grid; place-items: center; cursor: pointer; flex: none; padding: 0; }
 
 /* ===== Toast / confete ===== */
-.toast { position: fixed; left: 50%; top: calc(14px + env(safe-area-inset-top)); transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-weight: 900; font-size: 15px; z-index: 60; max-width: calc(100vw - 32px); animation: fadeUp .25s ease both; display: flex; gap: 8px; align-items: center; }
+/* Centralizado sem transform: a animação fadeUp (fill-mode both) termina em transform: none e anulava o translateX(-50%). */
+.toast { position: fixed; left: 16px; right: 16px; margin: 0 auto; width: fit-content; top: calc(14px + env(safe-area-inset-top)); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 14px; font-weight: 900; font-size: 15px; z-index: 60; max-width: 528px; animation: fadeUp .25s ease both; display: flex; gap: 8px; align-items: center; }
 .confetti { position: fixed; inset: 0; pointer-events: none; z-index: 55; overflow: hidden; }
 .confetti i { position: absolute; top: -20px; width: 9px; height: 14px; border-radius: 3px; animation: fall 1.6s ease-in forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
@@ -542,14 +543,14 @@ input[type="range"] { width: 100%; accent-color: var(--green); height: 32px; }
 .tour-feat { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; padding: 6px 14px; border-radius: 999px; font-weight: 800; font-size: 14px; }
 
 /* ===== Aula 2 ===== */
-.st-cycle { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.st-cycle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .st-cycle .box { display: flex; gap: 10px; align-items: center; padding: 12px; border-radius: 14px; background: var(--surface); border: 2px solid var(--purple); font-weight: 800; opacity: 0; animation: stepIn .4s var(--ease) forwards; }
 .st-cycle .box .n { width: 26px; height: 26px; border-radius: 50%; background: var(--purple-soft); color: var(--purple); display: grid; place-items: center; font-size: 13px; flex: none; }
 .st-cycle .loop { grid-column: 1 / -1; text-align: center; font-weight: 900; color: var(--purple); opacity: 0; animation: stepIn .4s var(--ease) forwards; }
 .illo.cycle { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; justify-content: center; }
 .illo.cycle .pill { font-size: 14px; padding: 6px 12px; }
 .illo.cycle .arr { color: var(--text-3); font-weight: 900; }
-.illo.langs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.illo.langs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .illo.langs .codeblock { font-size: 13.5px; white-space: pre-wrap; overflow-wrap: anywhere; }
 html.reduce .st-cycle .box, html.reduce .st-cycle .loop { opacity: 1; }
 
@@ -711,6 +712,71 @@ details.panel .panel-body.stack > * + * { margin-top: 12px; }
 .proj p { margin: 0 0 6px; font-size: 14.5px; color: var(--text-2); }
 .proj .need { font-size: 13.5px; font-weight: 800; color: var(--text); }
 @media (max-width: 370px) { .map .n-in { width: 132px; } .today .t b { font-size: 16px; } }
+
+/* ===== Aula 3: palco que cresce, selos de cena, bifurcação e código que quebra linha ===== */
+/* Palco da aula visual: o conteúdo nunca é cortado. Com overflow visível, o aspect-ratio vira altura mínima
+   e o palco cresce quando o texto não cabe (320 px, fonte ampliada). O .player já recorta as bordas. */
+.stage { overflow: visible; }
+/* Celular estreito: palco mais compacto, para o palco variar menos de altura entre as cenas */
+@media (max-width: 380px) {
+  .stage { padding: 12px; }
+  .st-steps { gap: 6px; }
+  .st-step { padding: 8px 10px; font-size: 14.5px; }
+  .stage .checklist li { margin: 6px 0; }
+  .st-code .codeblock { padding: 10px 12px; }
+  .st-cycle { gap: 8px; }
+  .st-cycle .box { padding: 10px 8px; gap: 6px; font-size: 15px; }
+  .st-cycle .box .n { width: 22px; height: 22px; font-size: 12px; }
+}
+@media (max-width: 400px) { .illo.langs { grid-template-columns: minmax(0, 1fr); } }
+/* Contraste AA dentro do palco (a auditoria geral não olha o palco): rótulos e números sobre o gradiente */
+.stage .screen-label { color: var(--text-2); }
+.st-step .n { color: var(--blue-ink); }
+.st-cycle .box .n { color: var(--purple-ink); }
+.st-ipo .in b { color: var(--blue-ink); } .st-ipo .proc b { color: var(--purple-ink); } .st-ipo .out b { color: var(--green-ink); }
+.st-cycle .loop { color: var(--purple-ink); }
+/* Abertura: com fonte grande num celular estreito, o logo encolhe em vez de passar da borda da tela */
+#splash .brand-wrap { max-width: calc(100% - 32px); }
+#splash .brand-logo { max-width: 100%; height: auto; }
+/* Selo configurável nas cenas (campo `tag`) */
+.st-step.has-tag { flex-wrap: wrap; row-gap: 6px; }
+/* o texto fica sempre na linha do número; só o selo desce quando falta espaço */
+.st-step .st-t { flex: 1 1 0; min-width: min(9em, calc(100% - 40px)); overflow-wrap: break-word; }
+.st-step .st-tag { flex: none; max-width: 100%; margin-left: auto; text-align: center; line-height: 1.25; padding: 3px 9px; }
+.st-step.fix .st-tag, .st-step.bad .st-tag { background: var(--surface); }
+.st-code .screen-label.has-tag { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.st-code .screen-label .st-tag { text-transform: none; letter-spacing: 0; font-size: 12.5px; padding: 2px 9px; }
+/* Código na cena: uma coluna para o número e outra para a linha; linha longa quebra alinhada ao código */
+.st-code .codeblock { display: grid; grid-template-columns: auto minmax(0, 1fr); white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
+.st-code .codeblock > span:not(.ln) { justify-self: start; min-width: 0; max-width: 100%; }
+/* Blocos de código das telas: quebram linha com recuo pendente em vez de esconder o fim da linha */
+.codeblock.cb-lines { white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }
+.codeblock.cb-lines .cl { display: block; padding-left: 2ch; text-indent: -2ch; }
+/* sem número de linha: a continuação de uma linha quebrada ganha uma barra na margem (a partir da 2ª linha visual),
+   para não ser confundida com uma linha recuada de Python */
+.codeblock.cb-lines:not(.cb-num) .cl { background: linear-gradient(var(--text-3), var(--text-3)) no-repeat; background-size: 2px max(0px, calc(100% - 1.6em - 6px)); background-position: .5ch calc(1.6em + 3px); }
+.codeblock.cb-num .cl { padding-left: 1.6em; text-indent: -1.6em; }
+.codeblock.cb-lines .ln { text-indent: 0; }
+/* Bifurcação (illo 'fork'): uma pergunta, dois caminhos com o mesmo peso. Azul = conteúdo; nenhum caminho é "errado". */
+.illo.fork { display: flex; flex-direction: column; }
+.fork .fk-q { align-self: center; max-width: 100%; padding: 10px 14px; border-radius: 14px; border: 2px solid var(--blue); background: var(--blue-soft); color: var(--text); font-weight: 800; text-align: center; overflow-wrap: break-word; }
+.fork .fk-split { position: relative; height: 18px; }
+.fork .fk-split::before { content: ""; position: absolute; left: 50%; top: 0; height: 9px; margin-left: -1px; border-left: 2px solid var(--text-3); }
+.fork .fk-split::after { content: ""; position: absolute; top: 8px; bottom: 0; left: calc((100% - 12px) / 4); right: calc((100% - 12px) / 4); border: 2px solid var(--text-3); border-bottom: 0; border-radius: 10px 10px 0 0; }
+.fork .fk-paths { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.fork .fk-path { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.fork .fk-ans { font-size: 14px; padding: 3px 12px; }
+.fork .fk-arrow { position: relative; width: 2px; height: 12px; margin-bottom: 8px; background: var(--text-3); }
+.fork .fk-arrow::after { content: ""; position: absolute; left: -5px; bottom: -7px; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid var(--text-3); }
+.fork .fk-out { align-self: stretch; padding: 10px 8px; border-radius: 14px; border: 2px solid var(--border-strong); background: var(--surface); box-shadow: 0 3px 0 var(--border-strong); text-align: center; font-weight: 800; overflow-wrap: break-word; flex: 1 0 auto; display: flex; align-items: center; justify-content: center; }
+/* Folha de feedback longa (comum na Aula 3): o conteúdo da aula ganha espaço para rolar até acima da folha,
+   para a opção marcada com ✕ nunca ficar presa embaixo dela; e a folha nunca passa da altura da tela. */
+.lesson-main:has(+ .foot.ok), .lesson-main:has(+ .foot.no) { padding-bottom: calc(75vh + env(safe-area-inset-bottom)); }
+.foot { max-height: 100vh; max-height: 100dvh; overflow-y: auto; }
+/* Lacuna do fill corrigida (para o feedback por opção; a classe é posta pela lógica) */
+.slot.right { border-bottom-color: var(--green); background: var(--green-soft); color: var(--green-ink); }
+.slot.wrong { border-bottom-color: var(--orange); background: var(--orange-soft); color: var(--orange-ink); }
+.slot.right::after { content: " ✓"; } .slot.wrong::after { content: " ✕"; }
 
 /* ===== Movimento reduzido ===== */
 html.reduce *, html.reduce *::before, html.reduce *::after { animation: none !important; transition: none !important; }
@@ -1175,7 +1241,7 @@ const L2 = {
       { type: 'order', id: 'e2-order1', concepts: ['ciclo'], q: 'Coloque o trabalho de programar na ordem', items: ['Entender o problema', 'Escrever o código', 'Executar o programa', 'Conferir se o resultado está certo', 'Corrigir o que deu errado'], explain: 'Entender vem antes de escrever, e só dá para conferir depois de executar. Corrigir fecha o ciclo.' },
       { type: 'info', pose: 'explain', concept: true, title: 'Muitas linguagens, a mesma ideia', html: '<p>Python, JavaScript, SQL, Java... cada linguagem é uma ferramenta, com uma escrita própria. Mas a ideia de fundo é a mesma: <b>instruções em sequência</b>.</p>', illo: 'langs', after: '<p>Por isso a primeira linguagem é a mais difícil. As próximas ficam bem mais fáceis.</p>' },
       { type: 'match', id: 'e2-match1', concepts: ['linguagens'], q: 'Ligue cada linguagem a um uso comum dela', pairs: [['Python', 'Automação e análise de dados'], ['JavaScript', 'Sites e páginas interativas'], ['SQL', 'Consultar bancos de dados']], okMsg: 'Cada linguagem brilha num lugar, mas a lógica por trás é a mesma.' },
-      { type: 'info', pose: 'explain', concept: true, title: 'Comentários: notas para pessoas', html: '<p>Em Python, tudo o que vem depois de <code>#</code> na linha é um <b>comentário</b>. O computador ignora. Ele serve para explicar o código para quem vai ler, inclusive você daqui a um mês.</p><pre class="codeblock"><span class="t-com"># calcula o total de caixas do dia</span>\n<span class="t-bi">print</span>(<span class="t-str">"Total:"</span>, <span class="t-num">12</span> * <span class="t-num">4</span>)</pre>' },
+      { type: 'info', pose: 'explain', concept: true, title: 'Comentários: notas para pessoas', html: '<p>Em Python, tudo o que vem depois de <code>#</code> na linha é um <b>comentário</b>. O computador ignora. Ele serve para explicar o código para quem vai ler, inclusive você daqui a um mês.</p><pre class="codeblock cb-lines"><span class="cl"><span class="t-com"># calcula o total de caixas do dia</span></span><span class="cl"><span class="t-bi">print</span>(<span class="t-str">"Total:"</span>, <span class="t-num">12</span> * <span class="t-num">4</span>)</span></pre>' },
       { type: 'terms', names: ['Programming', 'Programming language', 'Comment', 'Debug', 'Syntax'] },
       { type: 'mcq', id: 'e2-tf1', concepts: ['comentarios'], tf: true, q: 'O Python executa o que vem depois de # na linha.', opts: [
         { t: 'Verdadeiro', fb: 'Não: tudo depois de # é comentário, e o Python ignora.' },
@@ -1886,7 +1952,7 @@ function highlight(code, lang) {
   }
   return h + '\n';
 }
-function codeBlock(code, lang = 'python', numbered = true) { return '<pre class="codeblock">' + code.split('\n').map((l, i) => (numbered ? '<span class="ln">' + (i + 1) + '</span>' : '') + highlight(l, lang).replace(/\n$/, '')).join('\n') + '</pre>'; }
+function codeBlock(code, lang = 'python', numbered = true) { return '<pre class="codeblock cb-lines' + (numbered ? ' cb-num' : '') + '">' + code.split('\n').map((l, i) => '<span class="cl">' + (numbered ? '<span class="ln">' + (i + 1) + '</span>' : '') + (highlight(l, lang).replace(/\n$/, '') || ' ') + '</span>').join('') + '</pre>'; }
 const KEYS = ['(', ')', '"', ':', '+', '-', '*', '/', '=', '_', '#', '⇥'];
 function editorHTML(key, code, lang) {
   return '<div class="editor" data-editor="' + key + '" data-lang="' + lang + '"><pre aria-hidden="true">' + highlight(code, lang) + '</pre><textarea spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Editor de código ' + (lang === 'javascript' ? 'JavaScript' : 'Python') + '" data-ed="' + key + '">' + esc(code) + '</textarea></div>' +
@@ -1930,14 +1996,18 @@ async function execInto(id, code, lang, stdin) {
    ===================================================================== */
 const visual = { i: 0, playing: false, timer: null, open: false };
 function stopVisual() { visual.playing = false; clearTimeout(visual.timer); Narrator.stopIf(['visual']); }
+/* Selo de cena (campo opcional `tag`). Tom pela função da cor: verde = caminho seguido, azul = conteúdo, laranja = atenção; sem tom, neutro.
+   Roxo (IA) e amarelo (recompensa) ficam de fora de propósito. */
+const TAG_TONES = ['green', 'blue', 'orange'];
+function sceneTag(text, tone) { return text === '' ? '' : '<span class="pill st-tag' + (TAG_TONES.includes(tone) ? ' ' + tone : '') + '">' + esc(text) + '</span>'; }
 function sceneStage(sc) {
   if (sc.kind === 'title') return '<div class="st-title">' + mascot('explain', { size: 96, anim: 'float' }) + '<div class="big">' + esc(sc.title) + '</div></div>';
-  if (sc.kind === 'steps') return '<div class="screen-label">' + esc(sc.label || 'Receita para o robô') + '</div><div class="st-steps">' + sc.steps.map((s, i) => '<div class="st-step ' + (s.bad ? 'bad' : s.fix ? 'fix' : '') + '" style="animation-delay:' + (i * 0.45) + 's"><span class="n">' + (i + 1) + '</span>' + esc(s.t) + (s.bad ? ' <span class="pill orange" style="margin-left:auto">com casca?</span>' : '') + '</div>').join('') + '</div>';
+  if (sc.kind === 'steps') return '<div class="screen-label">' + esc(sc.label || 'Receita para o robô') + '</div><div class="st-steps">' + sc.steps.map((s, i) => '<div class="st-step ' + (s.bad ? 'bad' : s.fix ? 'fix' : '') + (s.tag ? ' has-tag' : '') + '" style="animation-delay:' + (i * 0.45) + 's"><span class="n">' + (i + 1) + '</span>' + (s.tag != null ? '<span class="st-t">' + esc(s.t) + '</span>' + sceneTag(s.tag, s.tone || (s.bad ? 'orange' : s.fix ? 'green' : '')) : esc(s.t) + (s.bad ? ' <span class="pill orange" style="margin-left:auto">com casca?</span>' : '')) + '</div>').join('') + '</div>';
   if (sc.kind === 'ipo') { const cls = ['in', 'proc', 'out']; return '<div class="st-ipo">' + sc.boxes.map((b, i) => '<div class="box ' + cls[i] + '" style="animation-delay:' + (i * 0.7) + 's"><b>' + esc(b[0]) + '</b>' + esc(b[1]) + '</div>').join('') + '</div>'; }
   if (sc.kind === 'code') {
     const rows = sc.code.map((l, i) => '<span class="ln">' + (i + 1) + '</span><span class="' + (i === sc.line ? 'hl' : '') + '">' + highlight(l).replace(/\n$/, '') + '</span>');
     const screen = sc.screen.map(esc).join('\n') + (sc.error ? '<span class="err">' + esc(sc.error) + '</span>\n<span class="err">' + esc(sc.errorPt) + '</span>' : '');
-    return '<div class="st-code"><div class="screen-label">Código</div><pre class="codeblock">' + rows.join('\n') + '</pre><div class="screen-label">Tela</div><div class="screen">' + (screen || ' ') + '</div></div>';
+    return '<div class="st-code"><div class="screen-label">Código</div><pre class="codeblock">' + rows.join('\n') + '</pre>' + (sc.tag ? '<div class="screen-label has-tag">Tela' + sceneTag(sc.tag, sc.tone || 'orange') + '</div>' : '<div class="screen-label">Tela</div>') + '<div class="screen">' + (screen || ' ') + '</div></div>';
   }
   if (sc.kind === 'cycle') return '<div class="screen-label">O ciclo de quem programa</div><div class="st-cycle">' + sc.boxes.map((b, i) => '<div class="box" style="animation-delay:' + (i * 0.5) + 's"><span class="n">' + (i + 1) + '</span>' + esc(b) + '</div>').join('') + '<div class="loop" style="animation-delay:2s">↻ e volta para o começo</div></div>';
   if (sc.kind === 'summary') return '<div><div class="row" style="gap:8px;margin-bottom:6px">' + mascot('happy', { size: 44 }) + '<b>Resumo</b></div><ul class="checklist">' + sc.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
@@ -2273,7 +2343,15 @@ function illoHTML(kind) {
   if (kind === 'langs') return '<div class="illo langs"><div><div class="tiny muted" style="font-weight:800">Python</div><pre class="codeblock" style="margin:4px 0"><span class="t-bi">print</span>(<span class="t-str">"Olá"</span>)</pre></div><div><div class="tiny muted" style="font-weight:800">JavaScript</div><pre class="codeblock" style="margin:4px 0">console.<span class="t-bi">log</span>(<span class="t-str">"Olá"</span>)</pre></div></div>';
   if (kind === 'recipe') return '<div class="illo recipe"><div class="rs"><span class="n">1</span>Pegue 2 ovos</div><div class="rs bad"><span class="n">2</span>Coloque os ovos na tigela<span class="pill orange" style="margin-left:auto">com casca?</span></div><div class="rs"><span class="n">3</span>Misture tudo</div></div>';
   if (kind === 'ipo') return '<div class="illo ipo" role="img" aria-label="Entrada, depois processamento, depois saída"><div class="box in"><b>Entrada</b>Código de barras</div><span class="arr">→</span><div class="box proc"><b>Processa</b>Busca o preço</div><span class="arr">→</span><div class="box out"><b>Saída</b>R$ 4,99</div></div>';
+  if (kind === 'fork') return forkHTML(FORK_FRETE);
   return '';
+}
+/* Decisão desenhada como bifurcação: uma pergunta e dois caminhos. Sem losango nem símbolos de fluxograma (isso é da Aula 4). */
+const FORK_FRETE = { q: 'O pedido é de 200 reais ou mais?', yes: 'Frete grátis', no: 'Frete de 15 reais' };
+function forkSpeech(f) { return 'Pergunta: ' + f.q + ' Se sim: ' + f.yes + '. Se não: ' + f.no + '.'; }
+function forkHTML(f) {
+  const path = (cls, ans, out) => '<div class="fk-path ' + cls + '"><span class="pill blue fk-ans">' + ans + '</span><span class="fk-arrow"></span><div class="fk-out">' + esc(out) + '</div></div>';
+  return '<div class="illo fork" role="img" aria-label="' + esc('Decisão. ' + forkSpeech(f)) + '"><div class="fk-q">' + esc(f.q) + '</div><div class="fk-split"></div><div class="fk-paths">' + path('yes', 'Sim', f.yes) + path('no', 'Não', f.no) + '</div></div>';
 }
 function speakBtn(word) { return ('speechSynthesis' in window) ? '<button class="link-btn" data-a="speak" data-w="' + esc(word) + '" aria-label="Ouvir a pronúncia de ' + esc(word) + '" style="margin-left:auto;color:var(--blue)">' + I.speaker.replace('<svg', '<svg width="22" height="22"') + '</button>' : ''; }
 function termCard(t) { return '<div class="term-card"><div class="t-head"><span class="t-en">' + esc(t.term) + '</span><b>' + esc(t.tr) + '</b>' + speakBtn(t.term) + '</div><div class="t-pron">pronúncia: ' + esc(t.pron) + '</div><p class="small" style="margin:6px 0 4px">' + esc(t.def) + '</p><p class="tiny muted" style="margin:0">Na prática: ' + esc(t.use) + '</p></div>'; }
@@ -2519,7 +2597,7 @@ function stepSpeech() {
   if (st === 'assess') { const a = ls.assess; if (a.phase === 'q') { const q = qById(a.order[a.idx]); return 'Pergunta ' + (a.idx + 1) + '. ' + q.q + (q.code ? ' ' + pre(q.code) : '') + (q.opts ? '. ' + opts(q, a.opt[q.id]) : '. Escreva o que aparece na tela.'); } const b = $('#step-body'); return b ? b.innerHTML : ''; }
   if (st === 'results') { const b = $('#step-body'); return b ? b.innerHTML.split('<h2>Fontes')[0] : ''; }
   switch (st.type) {
-    case 'info': return st.title + '. ' + st.html + (st.illo === 'ipo' ? ' Entrada: código de barras. Processamento: busca o preço. Saída: R$ 4,99.' : st.illo === 'cycle' ? ' Escrever, executar, testar, corrigir, e volta para o começo.' : st.illo === 'langs' ? ' Em Python se escreve print. Em JavaScript, console ponto log.' : st.illo === 'recipe' ? ' Uma receita: pegue 2 ovos. Coloque os ovos na tigela. Misture tudo.' : '') + (st.after || '');
+    case 'info': return st.title + '. ' + st.html + (st.illo === 'ipo' ? ' Entrada: código de barras. Processamento: busca o preço. Saída: R$ 4,99.' : st.illo === 'cycle' ? ' Escrever, executar, testar, corrigir, e volta para o começo.' : st.illo === 'langs' ? ' Em Python se escreve print. Em JavaScript, console ponto log.' : st.illo === 'recipe' ? ' Uma receita: pegue 2 ovos. Coloque os ovos na tigela. Misture tudo.' : st.illo === 'fork' ? ' ' + forkSpeech(FORK_FRETE) : '') + (st.after || '');
     case 'terms': return 'Palavras que você vai ouvir muito. ' + st.names.map(n => { const g = GLOSSARY.find(x => x.term === n); return g.term + ', em português, ' + g.tr + '. ' + g.def; }).join(' ');
     case 'visual': return 'Aula visual. Toque no vídeo para assistir. Eu narro cada cena.';
     case 'run': return LESSON.example.title + '. Toque em Executar. O código é: ' + pre((S.exercises[LESSON.example.key] || {}).code || LESSON.example.code);
