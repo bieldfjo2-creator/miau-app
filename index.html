@@ -288,7 +288,7 @@ svg:not([width]):not(.mascot) { max-width: 48px; max-height: 48px; }
 .opt[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); box-shadow: 0 3px 0 color-mix(in srgb, var(--blue) 45%, transparent); }
 .opt[aria-pressed="true"] .k { border-color: var(--blue); color: var(--blue); }
 .opt.right .k { border-color: var(--green); color: var(--green); }
-.opt.wrong .k { border-color: var(--orange); color: var(--orange-d); }
+.opt.wrong .k { border-color: var(--orange); color: var(--orange-ink); }
 .opt.right { border-color: var(--green); background: var(--green-soft); box-shadow: 0 3px 0 color-mix(in srgb, var(--green) 45%, transparent); }
 .opt.wrong { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 3px 0 color-mix(in srgb, var(--orange) 45%, transparent); }
 .opt:disabled { cursor: default; }
@@ -587,6 +587,15 @@ input[type="range"] { height: 44px; }
 .scene-dots { gap: 2px; }
 .scene-dots button { width: 30px; height: 44px; background: none !important; }
 .scene-dots button::after { inset: 18px 4px; border-radius: 999px; background: var(--surface-2); }
+/* Pontos de cena com alvo de 44 x 44 px (a pílula visível continua 22 x 8). Cabe numa linha: fica numa linha.
+   Não cabe: duas linhas equilibradas (4 + 4, 5 + 5). A largura escolhe sozinha entre --n e --h colunas:
+   clamp(H, (disponível - F) * 9999 + F, F) vale F quando sobra espaço e H quando falta. --n e --h vêm do playerHTML. */
+.scene-dots[style] { gap: 0; padding: 0 0 14px; margin: 0 auto; max-width: 100%;
+  width: clamp(calc(var(--h) * 44px), (100% - 8px - var(--n) * 44px) * 9999 + var(--n) * 44px, calc(var(--n) * 44px)); flex-wrap: wrap; }
+.scene-dots[style] button { width: 44px; flex: none; }
+.scene-dots[style] button::after { inset: 18px 11px; }
+/* Fontes da aula: link com alvo de 44 px de altura */
+.sources a { display: inline-flex; align-items: center; min-height: 44px; }
 .scene-dots button.seen::after { background: color-mix(in srgb, var(--purple) 40%, transparent); }
 .scene-dots button.cur::after { background: var(--purple); }
 .dots { gap: 0; }
@@ -778,6 +787,39 @@ details.panel .panel-body.stack > * + * { margin-top: 12px; }
 .slot.wrong { border-bottom-color: var(--orange); background: var(--orange-soft); color: var(--orange-ink); }
 .slot.right::after { content: " ✓"; } .slot.wrong::after { content: " ✕"; }
 
+/* ===== Aula 3 no app: revisão visual ===== */
+/* Relacionar: colunas que encolhem (com 1fr, a palavra mais longa empurrava a grade para fora da tela em 320 px com texto 1,3x) */
+.match { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.match .token { overflow-wrap: break-word; }
+.match .token.ok { color: var(--green-ink); opacity: 1; }
+/* Mensagem do relacionar: dica neutra pequena; erro vira um aviso legível, com ícone além da cor */
+.match-msg { margin: 10px 0 0; text-align: center; }
+.match-msg.no { display: flex; gap: 8px; align-items: flex-start; text-align: left; font-size: 15px; color: var(--text); background: var(--orange-soft); border-radius: var(--r-md); padding: 10px 12px; }
+.match-msg.no .fb-ico { flex: none; margin: 0; vertical-align: 0; }
+/* Enunciado longo: a situação em texto de leitura, a pergunta em destaque (classe q-lead dentro do q) */
+.q-title .q-lead { display: block; font-size: 17px; font-weight: 700; line-height: 1.45; margin-bottom: 8px; }
+/* Lacuna em frase (regra em português, não código): fonte de leitura, não monoespaçada */
+.fill-prose { background: var(--surface); border: 2px solid var(--border); border-radius: var(--r-md); padding: 12px 14px; margin: 10px 0; font-size: 17px; font-weight: 700; line-height: 2.3; }
+/* Bifurcação: linhas equilibradas ("150 reais: / frete de 15" em vez de "150 reais: frete / de 15") */
+.fork .fk-q, .fork .fk-out { text-wrap: balance; }
+/* Contraste AA que faltava em telas que a Aula 3 usa (eram 4,00, 3,45 e 4,44:1 no tema claro) */
+details.line summary .tap { color: var(--blue-ink); } details.line[open] summary .tap { color: var(--green-ink); }
+.codeline .ln { color: var(--text-2); }
+.slot:not(.right):not(.wrong) { color: var(--blue-ink); }
+/* Celular estreito ou texto ampliado */
+@media (max-width: 380px) {
+  .match .token { padding: 9px 8px; font-size: 14.5px; }
+  .foot .fb { gap: 8px; }
+  .foot .fb > .mascot { width: 40px; height: 40px; }
+  .foot .fb h3 { font-size: 17px; }
+}
+@media (max-width: 360px) {
+  /* título da tela ao lado do mascote: a palavra mais longa precisa caber ("Repetição:" vazava em 320 px com texto 1,3x) */
+  .step > .row:first-child > .mascot { width: 56px; height: 56px; }
+  .step > .row:first-child > h1 { font-size: 21px; min-width: 0; overflow-wrap: break-word; }
+  .q-title { font-size: 19px; }
+}
+
 /* ===== Movimento reduzido ===== */
 html.reduce *, html.reduce *::before, html.reduce *::after { animation: none !important; transition: none !important; }
 html.reduce .st-step, html.reduce .st-ipo .box { opacity: 1; }
@@ -797,6 +839,7 @@ html.reduce .st-step, html.reduce .st-ipo .box { opacity: 1; }
 <div class="shell" id="shell"></div>
 <div class="tabbar hidden" id="tabbar"></div>
 <div id="overlay"></div>
+<div id="sr-live" class="sr" role="status" aria-live="polite"></div>
 <div id="narrbar" class="narrbar hidden" role="region" aria-label="Narração do mIAu"></div>
 
 <script>
@@ -895,7 +938,8 @@ function say(pose, html, size = 72) { return '<div class="speak">' + mascot(pose
 const CONCEPTS = {
   'programa': 'O que é um programa', 'sequencia': 'Execução em sequência', 'entrada-saida': 'Entrada, processamento e saída',
   'print': 'Mostrar na tela com print', 'texto-vs-conta': 'Texto (com aspas) vs. cálculo', 'ler-erros': 'Ler mensagens de erro',
-  'programar': 'O que é programar', 'ciclo': 'O ciclo de programar', 'linguagens': 'Linguagens de programação', 'comentarios': 'Comentários no código', 'print-virgula': 'Texto e número no print', 'sintaxe': 'Erros de sintaxe'
+  'programar': 'O que é programar', 'ciclo': 'O ciclo de programar', 'linguagens': 'Linguagens de programação', 'comentarios': 'Comentários no código', 'print-virgula': 'Texto e número no print', 'sintaxe': 'Erros de sintaxe',
+  'logica': 'Lógica de programação', 'decisao': 'Decisão', 'repeticao': 'Repetição', 'erro-logica': 'Erro de lógica'
 };
 const TRACKS = [
   { n: '02', title: 'Python do zero', prereq: 'Trilha 01' }, { n: '03', title: 'Desenvolvimento Web', prereq: 'Trilha 02' },
@@ -926,7 +970,10 @@ const GLOSSARY = [
   { term: 'Programming language', tr: 'Linguagem de programação', pron: 'PRÔU-grém-ing LÉN-guidj', def: 'Um jeito padronizado de escrever instruções para o computador.', ex: 'Python, JavaScript e SQL são linguagens.', use: 'Cada uma tem pontos fortes; a lógica por trás é parecida.' },
   { term: 'Comment', tr: 'Comentário', pron: 'CÓ-ment', def: 'Uma anotação no código para pessoas. O computador ignora.', ex: '# calcula o total do dia', use: 'Explica o porquê de um trecho para quem vai ler depois.' },
   { term: 'Test', tr: 'Teste', pron: 'TÉST', def: 'Executar o programa e conferir se o resultado é o esperado.', ex: 'Rodar o relatório e ver se o total bate com a conta feita à mão.', use: 'Testar é o que separa "rodou" de "está certo".' },
-  { term: 'Function', tr: 'Função', pron: 'FÂNK-shân', def: 'Um bloco de código com nome, que faz uma tarefa. Você o chama pelo nome.', ex: 'print é uma função pronta do Python.', use: 'Você vai criar suas próprias funções na Trilha 01.' }
+  { term: 'Function', tr: 'Função', pron: 'FÂNK-shân', def: 'Um bloco de código com nome, que faz uma tarefa. Você o chama pelo nome.', ex: 'print é uma função pronta do Python.', use: 'Você vai criar suas próprias funções na Trilha 01.' },
+  { term: 'Condition', tr: 'Condição', pron: 'cân-DÍ-shân', def: 'Uma pergunta de sim ou não que decide o que o programa faz.', ex: '"O pedido é de 200 reais ou mais?"', use: 'Aparece em toda decisão e em toda repetição.' },
+  { term: 'Loop', tr: 'Repetição (também chamada de laço)', pron: 'LÚUP', def: 'Um passo, ou grupo de passos, que se repete enquanto uma condição pedir.', ex: '"Enquanto houver caixa na esteira, etiquete a próxima."', use: 'Toda repetição precisa de um jeito de parar.' },
+  { term: 'Logic error', tr: 'Erro de lógica', pron: 'LÓ-djik É-ror', def: 'Um engano no raciocínio: o programa roda sem mensagem de erro, mas o resultado sai errado.', ex: 'Esquecer de somar o frete.', use: 'Só se descobre testando e conferindo o resultado.' }
 ];
 
 /* ---------- Exercícios de código (escrever de verdade) ---------- */
@@ -1275,8 +1322,234 @@ const L2 = {
   ]
 };
 
+/* =====================================================================
+   AULA 3 · Lógica de programação (roteiro: aulas/03-logica-de-programacao.md, v2)
+   ===================================================================== */
+const EX3 = {
+  pratica: {
+    id: 'f1a3-pratica', lang: 'python', concepts: ['erro-logica', 'decisao'],
+    prompt: 'Este programa roda sem erro, mas o total está <b>errado</b>. Leia a regra, descubra o erro de lógica e corrija. Quando estiver certo, a tela deve mostrar:',
+    expected: 'Pedido 3: 160',
+    starter: '# Regra: pedido de 200 reais ou mais tem frete grátis. Senão, frete de 15.\n# Pedido 3: itens de 50 e 95 reais.\nprint("Pedido 3:", 50 + 95)',
+    hints: ['Execute. Apareceu mensagem de erro? Não. Então o problema não é de escrita: compare o resultado com a regra.', 'Quanto dá 50 + 95? Esse valor é 200 ou mais?', 'Falta o frete dentro da conta: <code>50 + 95 + 15</code>.'],
+    solution: '# Regra: pedido de 200 reais ou mais tem frete grátis. Senão, frete de 15.\n# Pedido 3: itens de 50 e 95 reais.\nprint("Pedido 3:", 50 + 95 + 15)',
+    check(r) {
+      if (r.error) return no('O código parou num erro. A explicação está logo abaixo do resultado. Confira aspas, vírgula e parênteses.');
+      const L = lines(r.stdout);
+      if (L[0] === 'Pedido 3: 145') return no('O programa rodou, mas ainda mostra 145. Esse é o erro de lógica: 145 é menos de 200, então falta o frete.');
+      if (L[0] === 'Pedido 3: 175') return no('O frete entrou duas vezes. Some o 15 uma vez só.');
+      if (L[0] === 'Pedido 3: 145 15') return no('O 15 apareceu solto porque a vírgula separa itens do <code>print</code>. O frete precisa entrar <b>dentro</b> da conta, com <code>+</code>.');
+      if (L[0] !== 'Pedido 3: 160') return no('A tela deveria mostrar exatamente <code>Pedido 3: 160</code>.');
+      if (/\b160\b/.test(r.code.replace(/#.*$/gm, ''))) return no('A tela bate, mas o 160 foi digitado pronto. Deixe o Python somar os itens e o frete.');
+      if (L.length > 1) return no('Apareceram linhas a mais. É uma linha só.');
+      return yes('Erro de lógica corrigido. O Python nunca reclamou: quem achou foi você, conferindo com a regra.');
+    }
+  },
+  desafio: {
+    id: 'f1a3-desafio', lang: 'python', concepts: ['repeticao', 'texto-vs-conta'],
+    prompt: 'Uma prateleira do estoque aguenta no máximo <b>100 kg</b>. Cada caixa pesa <b>30 kg</b>. A regra de carregamento é: <b>enquanto a próxima caixa ainda couber sem passar de 100 kg, coloque mais uma caixa.</b> Escreva um programa que tenha:',
+    expectedList: ['comentários explicando como você seguiu a regra, volta por volta', 'a linha Caixas: com quantas caixas entram', 'a linha Peso: com o peso total carregado, calculado pelo Python', 'a linha Livre: com quantos kg ainda sobram, calculado pelo Python'],
+    starter: '# Escreva seu programa aqui\n',
+    hints: ['Simule volta por volta: com 1 caixa, 30 kg. Com 2, 60 kg. Com 3? Cabe mais uma depois disso?', 'A pergunta é feita <b>antes</b> de colocar a caixa: com a quarta, o peso seria 120, e 120 passa de 100.', 'Use <code>print</code> com vírgula. O peso é <code>30 + 30 + 30</code>. O que sobra é 100 menos 30, três vezes: <code>100 - 30 - 30 - 30</code>.'],
+    solution: '# A prateleira aguenta 100 kg. Cada caixa pesa 30 kg.\n# Volta 1: 30 kg cabe? Sim. Coloco a caixa 1 (30 kg).\n# Volta 2: mais 30 dá 60. Cabe? Sim. Coloco a caixa 2.\n# Volta 3: mais 30 dá 90. Cabe? Sim. Coloco a caixa 3.\n# Volta 4: mais 30 daria 120. Passa de 100. Paro aqui.\nprint("Caixas:", 3)\nprint("Peso:", 30 + 30 + 30)\nprint("Livre:", 100 - 30 - 30 - 30)',
+    check(r) {
+      if (r.error) return no('Opa, apareceu um erro. A explicação está logo abaixo do resultado.');
+      const comments = r.code.split('\n').filter(l => /#\s*\S/.test(l.replace(/"[^"]*"|'[^']*'/g, ''))).length;
+      if (comments < 2) return no('Faltam os comentários. Escreva, com <code>#</code>, como você seguiu a regra a cada volta.');
+      const L = lines(r.stdout), want = ['Caixas: 3', 'Peso: 90', 'Livre: 10'];
+      if (L.includes('Caixas: 4') || L.includes('Peso: 120') || L.includes('Livre: -20')) return no('Com 4 caixas, seriam 120 kg: passa do limite. A pergunta "a próxima cabe?" vem antes de colocar a caixa.');
+      if (L.some(l => /^Caixas:\s*-?\d*\.\d+$/.test(l))) return no('Não existe um terço de caixa. Conte quantas caixas <b>inteiras</b> cabem.');
+      if (L.some(l => /^Caixas: 3 \d+$/.test(l))) return no('A vírgula do <code>print</code> separou o número em dois itens. Mas caixa não se divide: conte só as inteiras.');
+      if (L.includes('Caixas: 2')) return no('Com 2 caixas são 60 kg. Mais uma daria 90, que ainda cabe. A repetição parou uma volta cedo.');
+      if (L.length === 3 && [...L].sort().join('|') === [...want].sort().join('|') && L.join('|') !== want.join('|')) return no('As linhas estão certas, mas fora de ordem: Caixas, Peso e Livre.');
+      if (L[0] === want[0] && /^Peso:/.test(L[1] || '') && /^Livre:/.test(L[2] || '') && (L[1] !== want[1] || L[2] !== want[2])) return no('Confira a conta: o peso é a soma das caixas que entraram, e o livre é 100 menos esse peso.');
+      if (L.length === 0) return no('A tela ficou vazia. Comentário não aparece: use <code>print</code> para mostrar as três linhas.');
+      if (/^Caixas:/.test(L[0]) && L[0] !== want[0]) return no('Confira quantas caixas cabem: simule volta por volta e pare quando a próxima passar de 100 kg.');
+      if (L[0] !== want[0] || L[1] !== want[1] || L[2] !== want[2]) return no('Confira a tela: três linhas, nesta ordem, começando com <code>Caixas:</code>, <code>Peso:</code> e <code>Livre:</code>, com maiúscula e dois-pontos.');
+      if (/\b(90|10)\b/.test(r.code.replace(/#.*$/gm, ''))) return no('A tela bate, mas tem número pronto. Deixe o Python calcular a partir de 30 e 100.');
+      if (L.length > 3) return no('Apareceram linhas a mais. Comentário não aparece na tela: são só três linhas.');
+      return yes('Você seguiu a repetição até o fim e parou na hora certa. Mais para frente, o Python fará isso sozinho.');
+    }
+  },
+  reforco: {
+    id: 'f1a3-reforco', lang: 'python', concepts: ['decisao'],
+    prompt: 'Exercício mais simples. Regra: pedido de 200 reais ou mais tem frete grátis; senão, frete de 15. O pedido tem <b>120 reais</b>. Mostre o total com o frete. A tela deve mostrar <b>Total: 135</b>.',
+    starter: 'print("Total:", )',
+    hints: ['120 é 200 ou mais? Não, então paga frete.', 'Fica <code>print("Total:", 120 + 15)</code>.'],
+    solution: 'print("Total:", 120 + 15)',
+    check(r) {
+      if (r.error) return no('Confira a vírgula e os parênteses.');
+      const L = lines(r.stdout);
+      if (L.length === 1 && L[0] === 'Total:') return no('A tela mostrou só o texto. Falta escrever a conta depois da vírgula, antes do <code>)</code>.');
+      if (L.length === 1 && L[0] === 'Total: 120') return no('Faltou o frete: 120 é menos de 200.');
+      if (L.length === 1 && L[0] === 'Total: 120 15') return no('O 15 apareceu solto: a vírgula separa itens. Junte o frete na conta com <code>+</code>.');
+      if (L.length !== 1 || L[0] !== 'Total: 135') return no('A tela deveria mostrar exatamente <code>Total: 135</code>. Pergunte: 120 é 200 ou mais? Depois some o que a regra mandar.');
+      if (/\b135\b/.test(r.code.replace(/#.*$/gm, ''))) return no('Deixe o Python somar 120 e 15.');
+      return yes('Agora você está pronto para refazer a avaliação.');
+    }
+  }
+};
+const SCENES3 = [
+  { kind: 'title', title: 'Nem todo caminho é reto', say: 'Até agora, seus programas seguiam uma linha reta. Mas a vida tem escolhas e tarefas que se repetem.' },
+  { kind: 'steps', label: 'Pedido de 150 reais', steps: [{ t: 'Somar os itens: 150' }, { t: 'Pergunta: 200 ou mais?', tag: 'Não' }, { t: 'Caminho do não: frete de 15', fix: true }, { t: 'Total: 165' }], say: 'Uma decisão faz uma pergunta de sim ou não. Para 150 reais a resposta é não, então o pedido segue pelo caminho do frete de 15.' },
+  { kind: 'steps', label: 'Pedido de 230 reais', steps: [{ t: 'Somar os itens: 230' }, { t: 'Pergunta: 200 ou mais?', tag: 'Sim' }, { t: 'Caminho do sim: frete grátis', fix: true }, { t: 'Total: 230' }], say: 'Mesma regra, outro pedido. Agora a resposta é sim, e o caminho muda.' },
+  { kind: 'fork', label: 'Mesma pergunta, dois caminhos', fork: { q: 'O pedido é de 200 reais ou mais?', yes: '230 reais: frete grátis', no: '150 reais: frete de 15' }, say: 'Os dois pedidos passaram pela mesma pergunta. O de 230 saiu pelo sim, o de 150 pelo não. A pergunta não muda: a resposta escolhe o caminho, e cada pedido segue um só.' },
+  { kind: 'steps', label: 'Etiquetar caixas', steps: [{ t: 'Tem caixa? Sim: etiquetar' }, { t: 'Tem caixa? Sim: etiquetar' }, { t: 'Tem caixa? Sim: etiquetar' }, { t: 'Tem caixa? Não: parar', fix: true, tag: '' }], say: 'Na repetição, a mesma pergunta é feita a cada volta. Quando a resposta vira não, a repetição para.' },
+  { kind: 'code', code: ['# 150: menos de 200, tem frete', 'print("Pedido 1:", 90 + 60 + 15)', '# 230: 200 ou mais, sem frete', 'print("Pedido 2:", 120 + 110)'], line: -1, screen: ['Pedido 1: 165', 'Pedido 2: 230'], say: 'Agora em Python. Nos comentários, você anota a decisão de cada pedido. Nas contas, o primeiro leva o frete e o segundo não. Quem decidiu foi você; o Python só fez as contas.' },
+  { kind: 'code', code: ['# 120: menos de 200, tem frete', 'print("Total:", 120)'], line: 1, screen: ['Total: 120'], tag: 'sem mensagem de erro', say: 'Aqui o Python não reclamou de nada. Mas o total está errado: faltou o frete. Isso é um erro de lógica, e só aparece quando você confere o resultado.' },
+  { kind: 'summary', items: ['Lógica é organizar o raciocínio em passos.', 'Decisão: uma pergunta de sim ou não escolhe o caminho.', 'Repetição: repete enquanto a pergunta for sim, e precisa parar.', 'Erro de lógica: roda sem erro, mas o resultado sai errado.'], say: 'Resumindo: decisão escolhe o caminho, repetição repete até a pergunta virar não, e um programa que roda sem erro ainda pode estar errado.' }
+];
+const ASSESS3 = [
+  { id: 'a3q1', type: 'mcq', concepts: ['logica'], q: 'O que é lógica de programação?', opts: [
+    { t: 'Organizar o raciocínio: quais passos, em que ordem e o que fazer em cada situação', ok: true, fb: 'Isso. A lógica é o plano que o código traduz.' },
+    { t: 'Decorar os comandos do Python', fb: 'Comandos se consultam. A lógica é o raciocínio que vem antes deles.' },
+    { t: 'Fazer contas de cabeça muito rápido', fb: 'As contas, o Python faz. A lógica é sobre organizar os passos.' },
+    { t: 'Escrever o código sem precisar testar', fb: 'Testar faz parte de programar. Lógica boa não dispensa o teste.' }] },
+  { id: 'a3q2', type: 'mcq', concepts: ['logica', 'decisao'], q: 'Na regra "Se o cliente tiver cupom, dar desconto. Senão, cobrar o preço cheio", qual peça da lógica aparece?', opts: [
+    { t: 'Decisão', ok: true, fb: 'Uma pergunta de sim ou não ("tem cupom?") escolhe o caminho.' },
+    { t: 'Repetição', fb: 'Nada se repete aqui: a pergunta é feita uma vez e escolhe um caminho.' },
+    { t: 'Só sequência', fb: 'Existe uma ordem, mas o que marca essa regra é a escolha entre dois caminhos.' },
+    { t: 'Erro de lógica', fb: 'A regra é coerente. Erro de lógica é quando o raciocínio leva a um resultado errado.' }] },
+  { id: 'a3q3', type: 'mcq', concepts: ['decisao'], q: 'Regra: pedidos <b>acima de</b> 100 reais ganham brinde. Um pedido de exatamente 100 reais ganha brinde?', opts: [
+    { t: 'Não, porque 100 não está acima de 100', ok: true, fb: 'Isso. "Acima de 100" começa depois do 100.' },
+    { t: 'Sim, porque chegou em 100', fb: 'No dia a dia parece igual, mas a regra diz "acima de". Para incluir o 100, ela diria "100 ou mais".' },
+    { t: 'Depende do cliente', fb: 'A condição só olha o valor. Mesmo valor, mesma resposta.' },
+    { t: 'Dá erro', fb: 'A regra é clara. Para 100, a resposta é simplesmente não.' }] },
+  { id: 'a3q4', type: 'mcq', concepts: ['repeticao'], q: 'O que toda repetição precisa ter?', opts: [
+    { t: 'Uma condição que, em algum momento, faça a repetição parar', ok: true, fb: 'Sem isso, ela não termina nunca.' },
+    { t: 'Exatamente 10 voltas', fb: 'O número de voltas muda conforme a situação. O que não pode faltar é o jeito de parar.' },
+    { t: 'Um print em cada volta', fb: 'Mostrar algo na tela é opcional. A repetição pode só fazer o trabalho.' },
+    { t: 'Pelo menos 100 voltas', fb: 'Uma repetição pode ter 3 voltas, ou até nenhuma, se a pergunta já começar com não.' }] },
+  { id: 'a3q5', type: 'type', concepts: ['repeticao'], q: '<span class="q-lead">Uma caixa leva no máximo 6 garrafas. Você tem 20 garrafas. Regra: enquanto sobrar garrafa, encha uma caixa com até 6.</span> Quantas caixas você usa? Digite só o número.', label: 'Sua resposta', inputmode: 'decimal', answer: '4',
+    fbOk: '20, depois 14, depois 8, depois 2, depois 0. Quatro caixas: a última leva só 2 garrafas.',
+    fbNo: 'Simule: 20, 14, 8, 2, 0. Com 3 caixas, sobram 2 garrafas: "sobrou garrafa?" ainda é sim.' },
+  { id: 'a3q6', type: 'mcq', concepts: ['erro-logica'], q: 'Este programa roda sem nenhuma mensagem de erro. Ele está certo?', code: '# Regra do parque: menos de 12 anos paga 20 reais. Senão, paga 40.\n# Duas irmãs: uma de 8 anos e outra de 14.\nprint("Total:", 20 + 20)', opts: [
+    { t: 'Não: 14 anos não é menos de 12, então a irmã mais velha paga 40. É um erro de lógica', ok: true, fb: 'Isso. O certo seria <code>20 + 40</code>, e a tela mostraria <code>Total: 60</code>.' },
+    { t: 'Sim: se não apareceu mensagem de erro, está certo', fb: 'Rodar sem erro só prova que a escrita está certa. O resultado precisa bater com a regra.' },
+    { t: 'Não: é um erro de sintaxe', fb: 'A escrita está correta e o Python executou até o fim. Erro de sintaxe pararia o programa com <code>SyntaxError</code>.' },
+    { t: 'Sim: os comentários não importam', fb: 'O Python ignora os comentários, mas eles trazem a regra. O código precisa seguir essa regra.' }] },
+  { id: 'a3q7', type: 'mcq', concepts: ['decisao', 'texto-vs-conta'], q: '<span class="q-lead">Regra da padaria: compras de 30 reais ou mais ganham 5 reais de desconto. Senão, paga o valor cheio. Uma compra deu 42 reais.</span> Qual linha mostra o total certo?', opts: [
+    { t: 'print("Total:", 42 - 5)', ok: true, mono: true, fb: '42 é 30 ou mais: ganha o desconto. A tela mostra <code>Total: 37</code>.' },
+    { t: 'print("Total:", 42)', mono: true, fb: '42 é 30 ou mais, então o caminho é o do desconto. Sem o <code>- 5</code>, a conta seguiu o caminho do "senão".' },
+    { t: 'print("Total:", "42 - 5")', mono: true, fb: 'A decisão está certa, mas com aspas a tela mostra o texto <code>42 - 5</code>, não o total.' },
+    { t: 'print("Total:", 42 + 5)', mono: true, fb: 'Desconto diminui o valor. Com <code>+</code>, a cliente pagaria 47, mais do que o preço cheio.' }] }
+];
+const L3 = {
+  id: 'f1-a3', num: 3, title: 'Lógica de programação', unit: 'Unidade 1 · Primeiros passos', track: 'Trilha 01 · Fundamentos', minutes: 20,
+  nodeId: 'n-a3', desNodeId: 'n-des3', challengeName: 'a prateleira do estoque', challengeDesc: 'Siga uma repetição até o fim e mostre o resultado em Python.',
+  concepts: ['logica', 'decisao', 'repeticao', 'erro-logica'],
+  doneMsg: 'Agora você sabe as três peças de qualquer programa: sequência, decisão e repetição.',
+  nextHook: 'Você já conhece as peças e sabe seguir o caminho de um caso. Falta <b>montar a solução inteira de um problema, do zero</b>, desenhar o caminho e testá-lo passo a passo, para achar erros de lógica antes de executar.',
+  visualTitle: 'Nem todo caminho é reto', visualDesc: '8 cenas animadas, com narração e legendas.',
+  visualThumb: '<span style="color:#8f97b5;font-style:italic"># 150: tem frete</span><br><span class="t-bi">print</span>(<span class="t-str">"Total:"</span>, 150 + 15)<br><span style="color:#8f97b5">→ Total: 165</span>',
+  lastReviewed: '2026-12-01',
+  sources: [
+    { title: 'Uma introdução informal ao Python (tutorial oficial)', url: 'https://docs.python.org/pt-br/3/tutorial/introduction.html' },
+    { title: 'Documentação da função print()', url: 'https://docs.python.org/pt-br/3/library/functions.html#print' }
+  ],
+  example: { key: 'f1a3-exemplo', title: 'O frete da loja', intro: 'A lógica fica nos comentários; as contas ficam com o Python. Toque em <b>Executar</b>.',
+    code: '# Regra: 200 reais ou mais, frete grátis. Senão, frete de 15.\n# Pedido 1: 90 + 60 dá 150. É 200 ou mais? Não. Paga frete.\nprint("Pedido 1:", 90 + 60 + 15)\n# Pedido 2: 120 + 110 dá 230. É 200 ou mais? Sim. Frete grátis.\nprint("Pedido 2:", 120 + 110)',
+    tryHtml: 'Troque o <code>110</code> por <code>50</code> no Pedido 2 e execute. O Python mostra <code>Pedido 2: 170</code> sem reclamar de nada. Mas agora o pedido tem 170 reais, menos de 200: a regra pede frete. Conserte somando o frete na conta, e ajuste o comentário, que ficou desatualizado. Aqui errar não conta ponto.' },
+  lines: [
+    ['# Regra: 200 reais ou mais, frete grátis. Senão, frete de 15.', '<p>Comentário: o Python pula. Anotar a regra no topo ajuda quem lê, inclusive você, a conferir se as contas seguem o combinado. Ela tem os dois caminhos: o do sim e o do senão.</p>'],
+    ['# Pedido 1: 90 + 60 dá 150. É 200 ou mais? Não. Paga frete.', '<p>Aqui está a lógica: os itens do pedido são a entrada, escrita à mão por enquanto. Você soma, faz a pergunta e escolhe o caminho. Quem decide é você.</p>'],
+    ['print("Pedido 1:", 90 + 60 + 15)', '<p>Como a decisão foi "paga frete", a conta inclui o 15. O Python soma tudo e mostra junto do texto: <code>Pedido 1: 165</code>.</p>'],
+    ['# Pedido 2: 120 + 110 dá 230. É 200 ou mais? Sim. Frete grátis.', '<p>A mesma pergunta, com outra resposta. Por isso o caminho muda.</p>'],
+    ['print("Pedido 2:", 120 + 110)', '<p>Frete grátis: a conta tem só os itens. A tela mostra <code>Pedido 2: 230</code>.</p>']
+  ],
+  reforcoHtml: '<p>Pense em <b>fazer arroz</b>. "Lave, refogue, ponha a água" é sequência: um passo depois do outro. "Se o arroz grudar no fundo, ponha um pouco de água" é decisão: você olha, responde sim ou não, e escolhe. "Enquanto o grão estiver duro, deixe cozinhar mais um pouco e prove de novo" é repetição: a pergunta volta a cada prova, e para quando o grão amolecer.</p><p>E se a receita disser 2 xícaras de sal em vez de 2 colheres? Você segue certinho e o arroz fica ruim. Ninguém avisou erro: o raciocínio da receita é que estava errado. Isso é um erro de lógica.</p><div class="callout blue"><p>Decisão: "se... senão...", pergunta feita <b>uma vez</b>. Repetição: "enquanto...", pergunta feita <b>a cada volta</b>. Rodou sem erro? Confira o resultado com a regra.</p></div>',
+  ex: EX3, scenes: SCENES3, assess: ASSESS3,
+  parts: [
+    /* 1 */ [
+      { type: 'info', pose: 'principal', anim: 'bounce', title: 'Aula 3: Lógica de programação', html: '<p>Até agora seus programas seguiam uma linha reta: linha 1, linha 2, linha 3. Mas a vida tem escolhas e tem tarefas que se repetem.</p><p>Hoje você vai aprender a organizar esse raciocínio antes de escrever qualquer código.</p>' },
+      { type: 'info', pose: 'explain', title: 'Ao final desta aula, você vai:', html: '<ul class="checklist"><li>Reconhecer sequência, decisão e repetição em situações do dia a dia.</li><li>Escrever uma decisão em português, com "se" e "senão".</li><li>Dizer quando uma repetição para.</li><li>Seguir os passos para um caso concreto e prever o resultado.</li><li>Achar e corrigir um erro de lógica: quando o programa roda, mas o resultado sai errado.</li></ul>' },
+      { type: 'info', pose: 'surprise', title: 'Por que isso importa?', html: '<p>Python, JavaScript e qualquer outra linguagem mudam só a escrita. O raciocínio por trás é o mesmo.</p><p>Quando chegar a hora de escrever isso em Python, você só vai precisar aprender a escrita. A lógica você já vai ter.</p>' }
+    ],
+    /* 2 */ [
+      { type: 'info', pose: 'explain', concept: true, title: 'Lógica: o raciocínio por trás dos passos', html: '<p><b>Lógica de programação</b> é o jeito de organizar o raciocínio: quais passos fazer, em que ordem e o que fazer em cada situação.</p><p>Ela vem antes do código e pode ser escrita em português. O código é só a tradução.</p>' },
+      { type: 'mcq', id: 'e3-mcq1', hint: 'Pense no que você faz <b>antes</b> de escrever a primeira linha de código.', concepts: ['logica'], q: 'Qual frase descreve melhor a lógica de programação?', opts: [
+        { t: 'Organizar o raciocínio: quais passos, em que ordem e o que fazer em cada situação', ok: true, fb: 'Isso. A lógica é o plano. O código vem depois.' },
+        { t: 'Decorar os comandos de uma linguagem', fb: 'Parece que programar é saber comandos, mas comando se consulta. O raciocínio, não: esse é a lógica.' },
+        { t: 'Fazer contas de cabeça muito rápido', fb: 'A palavra "lógica" lembra matemática, mas aqui é organizar passos. As contas, o Python faz por você.' },
+        { t: 'Escrever o código sem precisar testar', fb: 'Lembra da Aula 2? Testar faz parte do ciclo. Lógica boa diminui os erros, mas não dispensa o teste.' }] },
+      { type: 'info', pose: 'normal', concept: true, title: 'Decisão: escolher o caminho', html: '<p>Às vezes o próximo passo depende da situação. Uma <b>decisão</b> faz uma pergunta de sim ou não, a <b>condição</b>, e escolhe o caminho: <b>se</b> for sim, faz uma coisa; <b>senão</b>, faz outra.</p><p>A pergunta é feita uma vez, quando o passo chega.</p>', illo: 'fork', after: '<div class="callout blue"><p>Repare: a pergunta tem resposta clara. "O pedido é grande?" seria vago.</p></div>' },
+      { type: 'mcq', id: 'e3-mcq2', hint: 'Faça a pergunta da regra em voz alta com o número 180. A resposta é sim ou não?', concepts: ['decisao'], q: '<span class="q-lead">Regra da loja: se o pedido for de 200 reais ou mais, o frete é grátis. Senão, o frete custa 15 reais.</span> Um pedido de <b>180 reais</b> segue qual caminho?', opts: [
+        { t: 'Paga 15 reais de frete', ok: true, fb: '180 é 200 ou mais? Não. Então segue o caminho do "senão": frete de 15.' },
+        { t: 'Ganha frete grátis', fb: '180 está perto, e dá vontade de arredondar. Mas a pergunta é "200 ou mais?", e para 180 é não.' },
+        { t: 'Ganha frete grátis e também paga 15', fb: 'Numa decisão, só um dos caminhos é seguido. Ou é o caminho do sim, ou o do senão.' },
+        { t: 'Depende do cliente', fb: 'A condição só olha o valor do pedido. Mesmo valor, mesma resposta, para qualquer cliente.' }] },
+      { type: 'fill', id: 'e3-fill3', hint: 'Teste cada idade com uma pessoa de exatamente 60 anos. A 2ª lacuna começa o caminho de quem não paga meia.', concepts: ['decisao'], eyebrow: 'Complete a regra', prose: true, lead: 'A regra é:', q: 'O cinema quer que quem tem exatamente 60 anos também pague meia-entrada. Complete a regra.',
+        template: 'Se a pessoa tiver ▢, paga meia. ▢, paga a inteira.', choices: ['60 anos ou mais', 'mais de 60 anos', 'Senão', 'E também'], answer: ['60 anos ou mais', 'Senão'],
+        fb: { 'mais de 60 anos': 'Parece igual, mas quem tem exatamente 60 não tem "mais de 60". Para incluir o 60, a regra diz "ou mais".', 'E também': 'Com "E também", a mesma pessoa pagaria meia e inteira. Numa decisão, só um caminho é seguido.' },
+        fbSlot: [{ 'Senão': 'A primeira lacuna completa a pergunta: qual idade paga meia? O "senão" abre o outro caminho, que vem depois.' }, { 'mais de 60 anos': 'A idade já está na pergunta, depois do "se". A segunda lacuna abre o caminho de quem não paga meia.' }],
+        explain: 'Com "60 anos ou mais", o 60 paga meia; "mais de 60" só começaria no 61. "Senão" abre o outro caminho.' },
+      { type: 'info', pose: 'explain', concept: true, title: 'Repetição: o mesmo passo, várias vezes', html: '<p>Às vezes um passo se repete muitas vezes. Em vez de escrevê-lo 50 vezes, a lógica diz: <b>enquanto</b> a condição for sim, repita o passo.</p><p>A pergunta é refeita a cada volta. Quando a resposta for não, a repetição para.</p>', after: '<div class="callout blue"><p><b>No estoque:</b> enquanto houver caixa na esteira, pegue a próxima e cole a etiqueta. Esteira vazia: a resposta vira não e o trabalho para.</p></div>' },
+      { type: 'mcq', id: 'e3-mcq3', hint: 'Para cada uma, pergunte: o que faz essa repetição parar? Uma delas não tem resposta.', concepts: ['repeticao'], q: 'Qual destas repetições <b>nunca para</b>?', opts: [
+        { t: 'Repita: dê uma volta na pista', ok: true, fb: 'Nada diz quando parar. Quem segue essa instrução ao pé da letra corre para sempre.' },
+        { t: 'Enquanto faltar volta para completar 5, dê mais uma volta', fb: 'Essa para: depois da quinta volta, "falta volta?" vira não.' },
+        { t: 'Enquanto houver caixa na esteira, etiquete a próxima', fb: 'Essa para quando a esteira esvaziar. Cada volta tira uma caixa, então uma hora acaba.' },
+        { t: 'Repita 10 vezes: faça uma flexão', fb: 'Tem uma pergunta escondida: "ainda falta chegar a 10?". Depois da décima flexão, vira não e para.' }] },
+      { type: 'info', pose: 'surprise', concept: true, title: 'Rodou sem erro. Está certo?', html: '<p>Se a lógica estiver errada, o Python <b>não avisa</b>: executa o que você escreveu e mostra um resultado errado.</p><p>Isso é um <b>erro de lógica</b>. No erro de sintaxe, o Python não entende a escrita. No de lógica, entende, mas o raciocínio está errado.</p>',
+        code: '# Regra: 200 ou mais, frete grátis. Senão, frete de 15.\n# Pedido de 120 reais.\nprint("Total:", 120)', after: '<p>A tela mostra <code>Total: 120</code>, sem erro. Mas 120 é menos de 200: faltou o frete.</p>' },
+      { type: 'mcq', id: 'e3-mcq4', hint: 'Se rodou até o fim, a escrita estava certa. Então o que pode ter saído errado?', concepts: ['erro-logica'], q: 'Seu programa rodou sem nenhuma mensagem de erro, mas o total saiu diferente da conta feita à mão. O que provavelmente aconteceu?', opts: [
+        { t: 'Um erro de lógica: o Python fez o que estava escrito, mas o raciocínio estava errado', ok: true, fb: 'Isso. O Python não sabe qual era a sua intenção. Ele só segue o que está escrito.' },
+        { t: 'Um erro de sintaxe', fb: 'Erro de sintaxe para o programa com <code>SyntaxError</code>. Este rodou até o fim: a escrita estava certa.' },
+        { t: 'Nenhum erro: se rodou, está certo', fb: 'Armadilha comum: rodar só prova que a escrita está certa. Se o total não bate, o raciocínio errou.' },
+        { t: 'O Python errou a conta', fb: 'Dá vontade de culpar a máquina, mas o Python faz exatamente a conta que você escreveu: o erro está nela.' }] },
+      { type: 'match', id: 'e3-match1', hint: 'Qual exemplo tem uma pergunta que escolhe caminho? Qual tem uma pergunta que se repete?', concepts: ['logica', 'decisao', 'repeticao'], q: 'Ligue cada peça da lógica a um exemplo dela.', pairs: [['Sequência', 'Separar, embalar e entregar o pedido'], ['Decisão', 'Se chover, levar guarda-chuva. Senão, ir sem'], ['Repetição', 'Enquanto houver caixa, etiquetar a próxima']],
+        okMsg: 'Combinando essas três peças, dá para descrever qualquer programa.',
+        wrongMsg: 'Pistas: "se" indica decisão, "enquanto" indica repetição. Passos em fila, sem pergunta, são sequência.' },
+      { type: 'terms', names: ['Condition', 'Loop', 'Logic error'] }
+    ],
+    /* 3 */ [ { type: 'visual' } ],
+    /* 4 */ [
+      { type: 'run' },
+      { type: 'mcq', id: 'e3-mcq5', hint: 'Some os itens primeiro. Depois faça a pergunta da regra com o resultado.', concepts: ['decisao'], q: 'E se o Pedido 1 tivesse itens de <b>150 e 60</b> reais? Qual linha estaria certa?', opts: [
+        { t: 'print("Pedido 1:", 150 + 60)', ok: true, mono: true, fb: '150 + 60 dá 210, que é 200 ou mais. Frete grátis, então só a soma dos itens.' },
+        { t: 'print("Pedido 1:", 150 + 60 + 15)', mono: true, fb: 'Copiar a linha do exemplo é natural, mas o valor mudou: 210 é 200 ou mais. Agora o frete é grátis.' },
+        { t: 'print("Pedido 1:", "150 + 60")', mono: true, fb: 'Com aspas vira texto: a tela mostraria <code>150 + 60</code>, não o total.' },
+        { t: 'print("Pedido 1:", 150 + 60, 15)', mono: true, fb: 'A vírgula separa itens do <code>print</code>: a tela mostraria <code>Pedido 1: 210 15</code>. E com 210 o frete é grátis.' }] }
+    ],
+    /* 5 */ [
+      { type: 'lines', after: '<div class="callout blue" style="margin-top:12px"><p>O Python não leu a regra. Ele só executou as contas que você escreveu. Se a sua decisão estiver errada, ele mostra o número errado do mesmo jeito.</p></div>' },
+      { type: 'fill', id: 'e3-fill1', hint: 'Quanto dá 100 + 70? É 200 ou mais? Depois, escolha a forma que o Python calcula.', concepts: ['decisao', 'texto-vs-conta'], q: 'Mesma regra da loja. O Pedido 3 tem itens de 100 e 70 reais. Complete a linha.', template: 'print("Pedido 3:", ▢)', choices: ['100 + 70 + 15', '100 + 70', '"100 + 70 + 15"'], answer: ['100 + 70 + 15'],
+        fb: { '100 + 70': '100 + 70 dá 170, que é menos de 200. Sem o frete, a conta segue o caminho errado.', '"100 + 70 + 15"': 'A decisão está certa, mas com aspas o Python mostra o texto em vez de calcular.' },
+        explain: '170 é menos de 200, então paga frete, e a conta vai sem aspas para o Python calcular: <code>Pedido 3: 185</code>.' },
+      { type: 'bug', id: 'e3-bug1', hint: 'Para cada pedido, some os itens e faça a pergunta da regra.', concepts: ['erro-logica'], q: 'Este programa roda <b>sem nenhuma mensagem de erro</b>, mas um dos totais está errado. Toque na linha com o erro de lógica.', lines: ['# Regra: 200 ou mais, frete grátis. Senão, frete de 15.', 'print("Pedido A:", 150 + 80)', 'print("Pedido B:", 50 + 60)', 'print("Pedido C:", 120 + 40 + 15)'], bugLine: 2,
+        wrongMsg: { 0: 'Comentários não executam e a regra está clara. O erro está numa conta que não segue essa regra.', 1: '150 + 80 dá 230, que é 200 ou mais. Frete grátis está certo.', 3: '120 + 40 dá 160, menos de 200. Somar o frete está certo.' },
+        explain: '50 + 60 dá 110, menos de 200: falta o frete. O Python não avisa: o certo é <code>50 + 60 + 15</code>.' },
+      { type: 'info', pose: 'normal', title: 'Contas de menos', html: '<p>Até aqui as contas foram de mais (<code>+</code>) e de vezes (<code>*</code>). A de menos usa o sinal <code>-</code> e funciona como na escola. Sem aspas, o Python calcula.</p><p>Dá para tirar várias vezes seguidas na mesma conta, como numa lista de gastos.</p>',
+        code: 'print(100 - 30)\nprint(100 - 30 - 30)', after: '<p>A tela mostra <code>70</code> e depois <code>40</code>. Na segunda linha o Python tira 30, depois tira mais 30.</p>' },
+      { type: 'fill', id: 'e3-fill2', hint: 'Com quanto você começou? O que sai desse valor a cada gasto?', concepts: ['texto-vs-conta'], q: '<span class="q-lead">Você saiu de casa com 50 reais. Gastou 12 no lanche e 8 no ônibus.</span> Complete a linha para a tela mostrar quanto sobrou.', template: 'print("Sobrou:", ▢)', choices: ['50 - 12 - 8', '12 + 8', '"50 - 12 - 8"'], answer: ['50 - 12 - 8'],
+        fb: { '12 + 8': 'Essa conta dá 20, que é quanto você <b>gastou</b>. A pergunta é quanto <b>sobrou</b>: comece dos 50 e tire cada gasto.', '"50 - 12 - 8"': 'A conta está certa, mas com aspas o Python mostra o texto <code>50 - 12 - 8</code> em vez de calcular.' },
+        explain: 'Começa nos 50 e tira cada gasto, sem aspas: a tela mostra <code>Sobrou: 30</code>.' }
+    ],
+    /* 6 */ [
+      { type: 'order', id: 'e3-order1', hint: 'Imagine-se na pia: o que você faz antes do primeiro prato, o que faz a cada prato e o que faz no fim?', concepts: ['repeticao', 'sequencia'], q: 'Monte a lógica para lavar a louça, na ordem certa.', items: ['Abrir a torneira', 'Enquanto houver louça suja, repetir o próximo passo:', 'Lavar uma peça e pôr no escorredor', 'Fechar a torneira'],
+        wrongMsg: 'Pense no que acontece <b>uma vez só</b> (antes e depois) e no que acontece <b>a cada peça</b>.',
+        explain: 'Abrir a torneira vem antes da repetição; fechar, depois. Dentro dela, você fecharia a cada prato.' },
+      { type: 'type', id: 'e3-type1', hint: 'Não precisa de conta difícil. Anote quantas pessoas sobram na fila depois de cada viagem.', concepts: ['repeticao'], eyebrow: 'Resolva', label: 'Sua resposta', inputmode: 'decimal', q: '<span class="q-lead">Um elevador leva no máximo 4 pessoas por viagem. Há 10 pessoas na fila. Regra: enquanto ainda houver gente na fila, o elevador sobe com até 4 pessoas e volta.</span> Quantas viagens ele faz? <b>Digite só o número.</b>', answer: '3',
+        fbOk: '10, depois 6, depois 2, depois 0. Três viagens: a última leva só as 2 que sobraram.',
+        fbNo: 'Simule: depois da 1ª viagem ficam 6, depois da 2ª ficam 2. Ainda tem gente na fila? Então tem mais viagem.',
+        fbBy: { '2': 'Dividir 10 por 4 e cortar a sobra deixa 2 pessoas na fila: "ainda tem gente?" continua sim.', '2,5': 'A conta de divisão dá 2,5, mas o elevador faz viagens inteiras. A última vai com menos gente.', '2.5': 'A conta de divisão dá 2,5, mas o elevador faz viagens inteiras. A última vai com menos gente.', '10': 'Essa seria a conta com uma pessoa por viagem. O elevador leva até 4.', 'três': 'Digite só o número, com algarismos.', 'Três': 'Digite só o número, com algarismos.', 'tres': 'Digite só o número, com algarismos.' } },
+      { type: 'code', ex: 'pratica' }
+    ],
+    /* 7 */ [ { type: 'code', ex: 'desafio', challenge: true } ],
+    /* 8 */ [
+      { type: 'info', pose: 'explain', title: 'Revisão rápida', html: '<ul class="checklist"><li><b>Lógica</b> é organizar o raciocínio: quais passos, em que ordem e o que fazer em cada situação.</li><li><b>Sequência:</b> um passo depois do outro.</li><li><b>Decisão:</b> uma pergunta de sim ou não escolhe o caminho. Ela é feita uma vez.</li><li><b>Repetição:</b> repete enquanto a pergunta for sim. Ela é refeita a cada volta e precisa parar.</li><li>Cuidado com a <b>fronteira</b>: "mais de 60" e "acima de 60" não incluem o 60. Para incluir, a regra diz "60 ou mais".</li><li><b>Erro de lógica:</b> roda sem mensagem, mas o resultado sai errado. Só aparece quando você confere.</li></ul>', glossary: ['Condition', 'Loop', 'Logic error', 'Debug', 'Test'] },
+      { type: 'mcq', id: 'e3-mcq6', hint: 'Siga os passos na ordem, uma vez cada, com a jarra vazia.', concepts: ['decisao', 'repeticao'], q: '<span class="q-lead">Instruções para encher uma jarra: 1. Abrir a torneira. 2. Se a jarra estiver cheia, fechar a torneira. A jarra começa vazia.</span> O que acontece?', opts: [
+        { t: 'A torneira fica aberta: a pergunta foi feita uma vez, com a jarra vazia', ok: true, fb: 'Isso. Para vigiar a jarra, a lógica precisa de repetição: "enquanto não encher, esperar". Depois, fechar.' },
+        { t: 'A torneira fecha sozinha quando a jarra encher', fb: 'A decisão não fica vigiando: a pergunta é feita uma vez, no passo 2. Naquela hora, a jarra estava vazia.' },
+        { t: 'Dá erro', fb: 'Dá para seguir todos os passos, sem erro de escrita. O problema é que a lógica não faz o que queríamos.' },
+        { t: 'A torneira nem abre', fb: 'O passo 1 abre a torneira sempre. Não há pergunta antes dele.' }] }
+    ],
+    /* 9 */ 'assess',
+    /* 10 */ 'results'
+  ]
+};
+
 /* ---------- Várias aulas: a aula aberta define LESSON, EX, SCENES e ASSESS ---------- */
-const LESSONS = [L1, L2];
+const LESSONS = [L1, L2, L3];
 const LESSON_BY_ID = Object.fromEntries(LESSONS.map(l => [l.id, l]));
 let LESSON = L1, EX = L1.ex, SCENES = L1.scenes, ASSESS = L1.assess;
 function partSteps(p, L = LESSON) { const x = L.parts[p]; return x === 'assess' ? L.assess.length : x === 'results' ? 1 : x.length; }
@@ -2010,6 +2283,7 @@ function sceneStage(sc) {
     return '<div class="st-code"><div class="screen-label">Código</div><pre class="codeblock">' + rows.join('\n') + '</pre>' + (sc.tag ? '<div class="screen-label has-tag">Tela' + sceneTag(sc.tag, sc.tone || 'orange') + '</div>' : '<div class="screen-label">Tela</div>') + '<div class="screen">' + (screen || ' ') + '</div></div>';
   }
   if (sc.kind === 'cycle') return '<div class="screen-label">O ciclo de quem programa</div><div class="st-cycle">' + sc.boxes.map((b, i) => '<div class="box" style="animation-delay:' + (i * 0.5) + 's"><span class="n">' + (i + 1) + '</span>' + esc(b) + '</div>').join('') + '<div class="loop" style="animation-delay:2s">↻ e volta para o começo</div></div>';
+  if (sc.kind === 'fork') return '<div class="screen-label">' + esc(sc.label || 'Decisão') + '</div>' + forkHTML(sc.fork);
   if (sc.kind === 'summary') return '<div><div class="row" style="gap:8px;margin-bottom:6px">' + mascot('happy', { size: 44 }) + '<b>Resumo</b></div><ul class="checklist">' + sc.items.map(t => '<li>' + esc(t) + '</li>').join('') + '</ul></div>';
   return '';
 }
@@ -2031,7 +2305,7 @@ function playerHTML() {
     '<button class="icon-btn" data-a="v-voice" aria-label="' + (audioPrefs().voiceOn ? 'Desligar narração' : 'Ligar narração') + '" aria-pressed="' + audioPrefs().voiceOn + '">' + (audioPrefs().voiceOn ? I.speaker : I.mute) + '</button>' +
     '<button class="icon-btn" data-a="v-cc" aria-label="Legendas" aria-pressed="' + p.captions + '">' + I.cc + '</button>' +
     '<select class="speed" data-a="v-speed" aria-label="Velocidade">' + [0.75, 1, 1.25, 1.5, 2].map(r => '<option value="' + r + '"' + (audioPrefs().rate == r ? ' selected' : '') + '>' + String(r).replace('.', ',') + 'x</option>').join('') + '</select></div></div>' +
-    '<div class="scene-dots" role="group" aria-label="Cenas">' + SCENES.map((_, i) => '<button data-a="v-go" data-i="' + i + '" aria-label="Cena ' + (i + 1) + '" class="' + (i === visual.i ? 'cur' : ls.visualSeen.includes(i) ? 'seen' : '') + '"></button>').join('') + '</div></div>';
+    '<div class="scene-dots" role="group" aria-label="Cenas" style="--n:' + SCENES.length + ';--h:' + Math.ceil(SCENES.length / 2) + '">' + SCENES.map((_, i) => '<button data-a="v-go" data-i="' + i + '" aria-label="Cena ' + (i + 1) + '" class="' + (i === visual.i ? 'cur' : ls.visualSeen.includes(i) ? 'seen' : '') + '"></button>').join('') + '</div></div>';
 }
 function refreshPlayer() { const el = $('#player'); if (el) el.outerHTML = playerHTML(); }
 function markSceneSeen(i) {
@@ -2050,7 +2324,7 @@ function playScene() {
    COMPONENTES DE EXERCÍCIO
    ===================================================================== */
 let ui = {};
-function resetUI(key) { ui = { key, sel: null, order: [], fill: [], mLeft: null, mDone: [], mBad: null, mErr: 0, line: null, text: '', fb: null, ran: false, opened: [], seed: Math.random() }; }
+function resetUI(key) { ui = { key, hint: false, sel: null, order: [], fill: [], mLeft: null, mDone: [], mBad: null, mErr: 0, line: null, text: '', fb: null, ran: false, opened: [], seed: Math.random() }; }
 resetUI(null);
 const FB_OK = ['Boa! Você entendeu essa lógica.', 'Isso mesmo!', 'Certinho.', 'Excelente! Agora você sabe algo que não sabia antes.', 'Mandou bem.'];
 const FB_NO = ['Quase lá! Vamos olhar essa parte juntos.', 'Mais uma tentativa. Você está aprendendo.', 'Ainda não, mas você está perto.'];
@@ -2071,15 +2345,16 @@ function orderHTML(st, locked) {
 }
 function fillHTML(st, locked) {
   let k = 0;
-  const code = esc(st.template).replace(/▢/g, () => { const i = k++, v = ui.fill[i]; return '<button class="slot ' + (v == null ? 'empty' : '') + '" data-a="fill-out" data-i="' + i + '" aria-label="Lacuna ' + (i + 1) + (v != null ? ': ' + esc(st.choices[v]) : ' vazia') + '" ' + (locked ? 'disabled' : '') + '>' + (v == null ? '____' : esc(st.choices[v])) + '</button>'; });
+  const code = esc(st.template).replace(/▢/g, () => { const i = k++, v = ui.fill[i], mark = locked && ui.fb && v != null ? (st.choices[v] === st.answer[i] ? 'right' : 'wrong') : '';
+    return '<button class="slot ' + (v == null ? 'empty' : mark) + '" data-a="fill-out" data-i="' + i + '" aria-label="Lacuna ' + (i + 1) + (v != null ? ': ' + esc(st.choices[v]) + (mark ? (mark === 'right' ? ', certo' : ', errado') : '') : ' vazia') + '" ' + (locked ? 'disabled' : '') + '>' + (v == null ? '____' : esc(st.choices[v])) + '</button>'; });
   const bank = st._bank || (st._bank = shuffle(st.choices.map((_, i) => i)));
-  return '<pre class="codeblock" style="white-space:pre-wrap;font-size:16px;line-height:2.1">' + code + '</pre><div class="tokens" style="margin-top:16px">' + bank.map(i => '<button class="token ' + (ui.fill.includes(i) ? 'used' : '') + '" data-a="fill-in" data-i="' + i + '" ' + (locked ? 'disabled' : '') + '>' + esc(st.choices[i]) + '</button>').join('') + '</div>';
+  return (st.prose ? '<div class="fill-prose">' + code + '</div>' : '<pre class="codeblock" style="white-space:pre-wrap;font-size:16px;line-height:2.1">' + code + '</pre>') + '<div class="tokens" style="margin-top:16px">' + bank.map(i => '<button class="token ' + (st.prose ? 'text ' : '') + (ui.fill.includes(i) ? 'used' : '') + '" data-a="fill-in" data-i="' + i + '" ' + (locked ? 'disabled' : '') + '>' + esc(st.choices[i]) + '</button>').join('') + '</div>';
 }
 function matchHTML(st) {
   const L = st._L || (st._L = shuffle(st.pairs.map((_, i) => i))), R = st._R || (st._R = shuffle(st.pairs.map((_, i) => i)));
   const cell = (side, i) => { const done = ui.mDone.includes(i), bad = ui.mBad && ui.mBad[side] === i, sel = side === 'l' && ui.mLeft === i;
     return '<button class="token ' + (done ? 'ok' : bad ? 'bad' : '') + '" data-a="match" data-side="' + side + '" data-i="' + i + '" aria-pressed="' + sel + '" ' + (done ? 'disabled' : '') + '>' + esc(st.pairs[i][side === 'l' ? 0 : 1]) + '</button>'; };
-  return '<div class="match">' + L.map((li, n) => cell('l', li) + cell('r', R[n])).join('') + '</div><p class="tiny muted" style="margin-top:10px;text-align:center">Toque num item da esquerda e depois no par dele na direita.</p>';
+  return '<div class="match">' + L.map((li, n) => cell('l', li) + cell('r', R[n])).join('') + '</div>' + (ui.mBad && st.wrongMsg ? '<p class="match-msg no"><span class="fb-ico no" aria-hidden="true">!</span><span>' + st.wrongMsg + '</span></p>' : '<p class="match-msg tiny muted">Toque num item da esquerda e depois no par dele na direita.</p>');
 }
 function bugHTML(st, locked) {
   return '<div class="codelines" role="radiogroup" aria-label="Linhas do código">' + st.lines.map((l, i) => {
@@ -2087,8 +2362,28 @@ function bugHTML(st, locked) {
     return '<button class="codeline ' + cls + '" role="radio" aria-checked="' + (ui.line === i) + '" aria-pressed="' + (ui.line === i) + '" data-a="line" data-i="' + i + '" ' + (locked ? 'disabled' : '') + '><span class="ln">' + (i + 1) + '</span><span>' + highlight(l).replace(/\n$/, '') + '</span>' + (cls === 'right' ? '<span class="mark ok" aria-hidden="true">✓</span><span class="sr"> (linha com o erro)</span>' : cls === 'wrong' ? '<span class="mark no" aria-hidden="true">✕</span><span class="sr"> (esta linha está certa)</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
-function typeHTML(st, locked) { return codeBlock(st.code, 'python', false) + '<label class="field" for="type-ans" style="margin-top:14px">O que aparece na tela?</label><input type="text" id="type-ans" class="mono" data-a="type" value="' + esc(ui.text) + '" autocomplete="off" autocapitalize="off" ' + (locked ? 'disabled' : '') + '>'; }
+/* Passo `type`: `code` é opcional (problema de conta não tem código). `label` e `inputmode` são configuráveis. */
+function typeHTML(st, locked) { return (st.code ? codeBlock(st.code, 'python', false) : '') + '<label class="field" for="type-ans" style="margin-top:14px">' + esc(st.label || 'O que aparece na tela?') + '</label><input type="text" id="type-ans" class="mono" data-a="type" value="' + esc(ui.text) + '" autocomplete="off" autocapitalize="off"' + (st.inputmode ? ' inputmode="' + esc(st.inputmode) + '"' : '') + ' ' + (locked ? 'disabled' : '') + '>'; }
+/* Resposta digitada: igualdade exata (sem aspas nas pontas). Errou: feedback da resposta prevista (`fbBy`), senão o geral (`fbNo`). */
+function typeResult(q) { const v = ui.text.trim().replace(/^["']|["']$/g, ''), ok = v === q.answer; return { ok, msg: ok ? q.fbOk : ((q.fbBy && Object.hasOwn(q.fbBy, v) && q.fbBy[v]) || q.fbNo) }; }
+/* Lacuna errada: a mensagem da primeira lacuna errada. `fbSlot[i][opção]` vale só naquela lacuna; `fb[opção]` vale em qualquer uma.
+   Passo sem `fb` nem `fbSlot` (Aulas 1 e 2) mantém o comportamento antigo: "Ainda não." mais o `explain`. */
+function fillWrongMsg(st) {
+  if (!st.fb && !st.fbSlot) return 'Ainda não. ' + st.explain;
+  for (let i = 0; i < st.answer.length; i++) { const v = st.choices[ui.fill[i]]; if (v === st.answer[i]) continue; const m = (st.fbSlot && st.fbSlot[i] && st.fbSlot[i][v]) || (st.fb && st.fb[v]); if (m) return m; }
+  return 'Ainda não. Confira cada lacuna.';
+}
 
+/* Anúncio para leitor de tela numa região viva fixa (#sr-live): a região existe desde o carregamento e só o texto muda.
+   Região criada junto com a mensagem costuma não ser anunciada. */
+function announce(html) { const el = document.getElementById('sr-live'); if (!el) return; const t = document.createElement('div'); t.innerHTML = html; el.textContent = ''; setTimeout(() => { el.textContent = t.textContent; }, 60); }
+/* Dica do micro-exercício (campo `hint`). O botão só existe no passo que tem `hint`; aberta, a dica fica até o passo terminar.
+   Aberta antes do primeiro envio, marca o passo (stepState.hinted): acerto de primeira vale 2 XP em vez de 3 e 0,6 de domínio em vez de 1. */
+function hintHTML(st) {
+  if (!st.hint) return '';
+  if (ui.hint) return '<div class="hint" id="step-hint" tabindex="-1"><b>Dica:</b> ' + st.hint + '</div>';
+  return ui.fb ? '' : '<button class="btn btn-sm" style="margin-top:14px" data-a="hint">' + I.bulb + 'Ver dica</button>';
+}
 function microValid(st) {
   switch (st.type) {
     case 'mcq': return ui.sel != null;
@@ -2102,10 +2397,10 @@ function microValid(st) {
 function microCheck(st) {
   switch (st.type) {
     case 'mcq': { const o = st.opts[ui.sel]; const right = st.opts.find(x => x.ok); return { ok: !!o.ok, msg: o.fb, answer: right.t }; }
-    case 'order': { const ok = ui.order.every((v, i) => v === i); return { ok, msg: ok ? st.explain : 'A ordem não está certa. Pense no que precisa acontecer antes de cada passo.', answer: st.items.map((t, i) => (i + 1) + '. ' + t).join('<br>'), answerExplain: st.explain }; }
-    case 'fill': { const ok = st.answer.every((a, i) => st.choices[ui.fill[i]] === a); return { ok, msg: ok ? st.explain : 'Ainda não. ' + st.explain, answer: '<code>' + esc(fillAnswerText(st)) + '</code>' }; }
-    case 'bug': { const ok = ui.line === st.bugLine; return { ok, msg: ok ? st.explain : (st.wrongMsg || 'Essa linha está certa. Procure um nome escrito errado.'), answer: 'Linha ' + (st.bugLine + 1), answerExplain: st.explain }; }
-    case 'type': { const v = ui.text.trim().replace(/^["']|["']$/g, ''); const ok = v === st.answer; return { ok, msg: ok ? st.fbOk : st.fbNo, answer: st.answer }; }
+    case 'order': { const ok = ui.order.every((v, i) => v === i); return { ok, msg: ok ? st.explain : (st.wrongMsg || 'A ordem não está certa. Pense no que precisa acontecer antes de cada passo.'), answer: st.items.map((t, i) => (i + 1) + '. ' + t).join('<br>'), answerExplain: st.explain }; }
+    case 'fill': { const ok = st.answer.every((a, i) => st.choices[ui.fill[i]] === a), own = !!(st.fb || st.fbSlot); return { ok, msg: ok ? st.explain : fillWrongMsg(st), answer: '<code>' + esc(fillAnswerText(st)) + '</code>', answerExplain: own ? st.explain : undefined }; }
+    case 'bug': { const ok = ui.line === st.bugLine, wm = st.wrongMsg && typeof st.wrongMsg === 'object' ? st.wrongMsg[ui.line] : st.wrongMsg; return { ok, msg: ok ? st.explain : (wm || 'Essa linha está certa. Procure um nome escrito errado.'), answer: 'Linha ' + (st.bugLine + 1), answerExplain: st.explain }; }
+    case 'type': return Object.assign(typeResult(st), { answer: st.answer });
   }
 }
 function fillAnswerText(st) { let k = 0; return st.template.replace(/▢/g, () => st.answer[k++]); }
@@ -2255,7 +2550,7 @@ function pathNodes() {
     lessonNode(L1), challengeNode(L1),
     { id: 'n-rev', kind: !hasCards ? 'locked' : due ? 'review' : 'done', icon: !hasCards ? 'lock' : due ? 'refresh' : 'check', label: 'Revisão espaçada', title: 'Revisão', desc: !hasCards ? 'Aparece depois da sua primeira avaliação.' : due ? due + ' cartão(ões) para hoje.' : 'Em dia! Próxima ' + (nextDue() ? fmtDate(nextDue()) : 'em breve') + '.', cta: 'Revisar', to: '#/revisao', disabled: !hasCards || !due },
     lessonNode(L2), challengeNode(L2),
-    { id: 'n-a3', kind: 'locked', soon: true, icon: 'lock', label: 'Aula 3: Lógica de programação', title: 'Lógica de programação', desc: 'Esta aula ainda está sendo escrita. Ela entra aqui quando ficar pronta, sem você perder nada do que já fez.' },
+    lessonNode(L3), challengeNode(L3),
     { id: 'n-a4', kind: 'locked', soon: true, icon: 'lock', label: 'Aula 4: Algoritmos', title: 'Algoritmos', desc: 'Esta aula ainda está sendo escrita. Ela entra aqui quando ficar pronta.' },
     { id: 'n-tr', kind: 'locked trophy', icon: 'trophy', label: 'Fim da Unidade 1', title: 'Troféu da Unidade 1', desc: 'Conclua as 4 aulas da unidade.' }
   ];
@@ -2296,7 +2591,7 @@ function mapHTML(nodes, opts = {}) {
 function viewLearn() {
   const u1 = pathNodes(), cur = u1.findIndex(n => /current|challenge|review/.test(n.kind) && !n.disabled);
   const just = S.flags.justCompleted; S.flags.justCompleted = null; pathNodeIndex = {};
-  const tp = trailProgress(), u1done = [L1, L2].filter(L => (S.lessons[L.id] || {}).status === 'dominada').length;
+  const tp = trailProgress(), u1done = LESSONS.filter(L => L.unit === 'Unidade 1 · Primeiros passos' && (S.lessons[L.id] || {}).status === 'dominada').length;
   return topbarHTML() + '<main>' +
     '<h1>Trilha 01 · Fundamentos</h1><p class="muted" style="margin:0">' + tp.done + ' de ' + tp.total + ' aulas dominadas. Use as setas do teclado para andar pelo caminho.</p>' +
     '<section aria-label="Unidade 1"><div class="unit-head on"><div class="grow"><p class="eyebrow">Unidade 1</p><h2>Primeiros passos</h2><p class="u-prog">' + u1done + ' de 4 aulas dominadas</p></div>' + mascot('explain', { size: 54 }) + '</div>' +
@@ -2335,7 +2630,7 @@ function viewLesson() {
   const ls = lessonState();
   if (ls.status === 'nova') { ls.status = 'em-andamento'; logActivity('Começou a aula "' + LESSON.title + '"'); save(); Sfx.play('lessonStart'); }
   if (ls.part === 8 && !ls.assess) startAssessment(ls, ls.status === 'reforco' ? 'reforco-info' : 'q');
-  const key = stepKey(); if (ui.key !== key) resetUI(key);
+  const key = stepKey(); if (ui.key !== key) { resetUI(key); const st0 = curStep(); if (st0 && st0.hint && st0.id) { const s0 = stepState(st0.id); if (s0.hinted && !s0.done) ui.hint = true; } }
   return lessonTopHTML() + '<main class="lesson-main"><div class="step" id="step-body">' + stepBodyHTML() + '</div></main><div class="foot" id="foot">' + footHTML() + '</div>';
 }
 function illoHTML(kind) {
@@ -2362,7 +2657,7 @@ function stepBodyHTML() {
   if (st === 'results') return resultsHTML(ls);
   const locked = !!ui.fb;
   switch (st.type) {
-    case 'info': return '<div class="row" style="align-items:flex-end;gap:6px;margin-bottom:8px">' + mascot(st.pose, { size: 88, anim: st.anim || '' }) + '<h1 style="flex:1;margin-bottom:12px">' + esc(st.title) + '</h1></div>' + st.html + (st.illo ? illoHTML(st.illo) : '') + (st.after || '') +
+    case 'info': return '<div class="row" style="align-items:flex-end;gap:6px;margin-bottom:8px">' + mascot(st.pose, { size: 88, anim: st.anim || '' }) + '<h1 style="flex:1;margin-bottom:12px">' + esc(st.title) + '</h1></div>' + st.html + (st.code ? codeBlock(st.code, 'python', false) : '') + (st.illo ? illoHTML(st.illo) : '') + (st.after || '') +
       (st.glossary ? '<div class="choice-grid" style="margin-top:14px">' + st.glossary.map(t => '<button class="choice" data-a="nav" data-to="#/glossario/' + encodeURIComponent(t) + '">' + esc(t) + '</button>').join('') + '</div>' : '');
     case 'terms': return '<div class="row" style="align-items:flex-end;gap:6px;margin-bottom:8px">' + mascot('explain', { size: 72 }) + '<h1 style="flex:1;margin-bottom:10px">Palavras que você vai ouvir muito</h1></div><p class="small muted">Nome original em inglês, tradução e onde aparece. Toque no alto-falante para ouvir.</p>' + st.names.map(n => termCard(GLOSSARY.find(g => g.term === n))).join('');
     case 'visual': return '<h1>Aula visual</h1>' + (visual.open ? playerHTML() + '<p class="tiny muted" style="margin-top:10px">' + (voiceCfg().url ? 'Narração com a voz do mIAu.' : 'Por enquanto a narração usa a voz do aparelho. A voz do mIAu se configura em Perfil, Som e voz.') + '</p>' : videoCardHTML() + '<p class="small muted" style="margin-top:12px">Você pode pular, mas vale ver: é a parte que mostra o código rodando passo a passo.</p>');
@@ -2376,14 +2671,14 @@ function stepBodyHTML() {
     }
     case 'lines': {
       const L = LESSON.lines;
-      return '<h1>Código comentado</h1><p class="muted">Toque em cada linha para ver o que ela faz.</p>' + L.map((x, i) => '<details class="line" data-line="' + i + '"' + (ui.opened.includes(i) ? ' open' : '') + '><summary><span class="ln">' + (i + 1) + '</span><span>' + highlight(x[0]).replace(/\n$/, '') + '</span><span class="tap">' + (ui.opened.includes(i) ? 'visto' : 'tocar') + '</span></summary><div class="exp">' + x[1] + '</div></details>').join('');
+      return '<h1>Código comentado</h1><p class="muted">Toque em cada linha para ver o que ela faz.</p>' + L.map((x, i) => '<details class="line" data-line="' + i + '"' + (ui.opened.includes(i) ? ' open' : '') + '><summary><span class="ln">' + (i + 1) + '</span><span>' + highlight(x[0]).replace(/\n$/, '') + '</span><span class="tap">' + (ui.opened.includes(i) ? 'visto' : 'tocar') + '</span></summary><div class="exp">' + x[1] + '</div></details>').join('') + (st.after || '');
     }
-    case 'mcq': return '<p class="eyebrow">' + (st.tf ? 'Verdadeiro ou falso' : 'Escolha a resposta') + '</p><div class="q-title">' + st.q + '</div>' + (st.code ? codeBlock(st.code, 'python', false) : '') + mcqHTML(st, null, locked);
-    case 'order': return '<p class="eyebrow">Organize os passos</p><div class="q-title">' + esc(st.q) + '</div>' + orderHTML(st, locked);
-    case 'fill': return '<p class="eyebrow">Complete o código</p><div class="q-title">' + esc(st.q) + '</div>' + fillHTML(st, locked);
-    case 'match': return '<p class="eyebrow">Relacione</p><div class="q-title">' + esc(st.q) + '</div>' + matchHTML(st);
-    case 'type': return '<p class="eyebrow">Preveja a saída</p><div class="q-title">' + esc(st.q) + '</div>' + typeHTML(st, locked);
-    case 'bug': return '<p class="eyebrow">Encontre o erro</p><div class="q-title">' + esc(st.q) + '</div>' + bugHTML(st, locked);
+    case 'mcq': return '<p class="eyebrow">' + (st.tf ? 'Verdadeiro ou falso' : 'Escolha a resposta') + '</p><div class="q-title">' + st.q + '</div>' + (st.code ? codeBlock(st.code, 'python', false) : '') + mcqHTML(st, null, locked) + hintHTML(st);
+    case 'order': return '<p class="eyebrow">Organize os passos</p><div class="q-title">' + st.q + '</div>' + orderHTML(st, locked) + hintHTML(st);
+    case 'fill': return '<p class="eyebrow">' + esc(st.eyebrow || 'Complete o código') + '</p><div class="q-title">' + st.q + '</div>' + fillHTML(st, locked) + hintHTML(st);
+    case 'match': return '<p class="eyebrow">Relacione</p><div class="q-title">' + st.q + '</div>' + matchHTML(st) + hintHTML(st);
+    case 'type': return '<p class="eyebrow">' + esc(st.eyebrow || 'Preveja a saída') + '</p><div class="q-title">' + st.q + '</div>' + typeHTML(st, locked) + hintHTML(st);
+    case 'bug': return '<p class="eyebrow">Encontre o erro</p><div class="q-title">' + st.q + '</div>' + bugHTML(st, locked) + hintHTML(st);
     case 'code': {
       const ex = EX[st.ex];
       return '<p class="eyebrow">' + (st.challenge ? 'Desafio especial' : 'Escreva o código') + '</p>' +
@@ -2426,9 +2721,10 @@ function refreshLesson(body = true) {
 function gradeMicro(st, res) {
   const ss = stepState(st.id); const first = ss.tries === 0;
   ss.tries++;
-  if (first) st.concepts.forEach(c => updateConcept(c, res.ok ? 1 : 0));
+  const hinted = first && !!ss.hinted;
+  if (first) st.concepts.forEach(c => updateConcept(c, res.ok ? (hinted ? 0.6 : 1) : 0));
   let xp = 0;
-  if (res.ok) { xp = addXP('step:' + st.id, first ? 3 : 1, 'Exercício da Aula ' + LESSON.num); ss.ok = first; ss.done = true; today().ex++; S.flags.exCount = (S.flags.exCount || 0) + 1; if (st.type === 'bug') { today().bug++; S.flags.bugsFixed = (S.flags.bugsFixed || 0) + 1; } }
+  if (res.ok) { xp = addXP('step:' + st.id, first ? (hinted ? 2 : 3) : 1, 'Exercício da Aula ' + LESSON.num); ss.ok = first; ss.done = true; today().ex++; S.flags.exCount = (S.flags.exCount || 0) + 1; if (st.type === 'bug') { today().bug++; S.flags.bugsFixed = (S.flags.bugsFixed || 0) + 1; } }
   const reveal = !res.ok && ss.tries >= 2;
   if (reveal) { ss.done = true; ss.ok = false; }
   answerFeedback(res.ok);
@@ -2479,10 +2775,11 @@ function assessFootHTML(ls) {
 function resultsHTML(ls) {
   const weak = weakConcepts().filter(c => LESSON.concepts.includes(c)), lessonXP = S.xp.filter(e => e.l ? e.l === LESSON.id : (LESSON.id === 'f1-a1' && /Aula 1|aula visual|Parte|avaliação|Desafio|Reforço|Prática|Exercício/i.test(e.r))).reduce((a, e) => a + e.v, 0);
   return '<div class="empty" style="padding-bottom:6px">' + mascot('cheer', { size: 150, anim: 'bounce' }) + '<h1>Aula ' + LESSON.num + ' concluída!</h1><p class="muted">' + esc(LESSON.doneMsg) + '</p></div>' +
-    '<div class="grid2"><div class="card" style="text-align:center"><div class="eyebrow">XP da aula</div><div style="font-size:26px;font-weight:900;color:var(--yellow-d)">+' + lessonXP + '</div></div><div class="card" style="text-align:center"><div class="eyebrow">Melhor nota</div><div style="font-size:26px;font-weight:900;color:var(--green)">' + Math.round((ls.best || 0) * 100) + '%</div></div></div>' +
+    '<div class="grid2"><div class="card" style="text-align:center"><div class="eyebrow">XP da aula</div><div style="font-size:26px;font-weight:900;color:var(--yellow-ink)">+' + lessonXP + '</div></div><div class="card" style="text-align:center"><div class="eyebrow">Melhor nota</div><div style="font-size:26px;font-weight:900;color:var(--green-ink)">' + Math.round((ls.best || 0) * 100) + '%</div></div></div>' +
     '<h2>Como você foi</h2><div class="card">' + LESSON.concepts.filter(c => S.concepts[c]).map(c => { const m = Math.round(S.concepts[c].m * 100); return '<div class="bar-row"><div class="row"><span>' + esc(CONCEPTS[c]) + '</span><span class="muted">' + m + '%</span></div><div class="bar thin ' + (m < 60 ? 'orange' : '') + '"><i style="width:' + m + '%"></i></div></div>'; }).join('') + '</div>' +
+    (LESSON.nextHook ? '<div class="callout blue" style="margin-top:12px"><div class="callout-title">Na próxima aula</div><p class="small">' + LESSON.nextHook + '</p></div>' : '') +
     (weak.length ? '<div class="callout purple" style="margin-top:12px"><div class="callout-title">' + I.refresh.replace('<svg', '<svg width="20" height="20"') + 'Para reforçar</div><p class="small">' + weak.map(c => esc(CONCEPTS[c])).join(', ') + '. Esses pontos voltam nas suas revisões, no dia certo.</p></div>' : '') +
-    '<h2>Fontes</h2><ul class="small">' + LESSON.sources.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></li>').join('') + '</ul><p class="tiny muted">Conteúdo original do mIAu, revisado em ' + new Date(LESSON.lastReviewed + 'T12:00').toLocaleDateString('pt-BR') + '.</p>';
+    '<h2>Fontes</h2><ul class="small sources">' + LESSON.sources.map(s => '<li><a href="' + s.url + '" target="_blank" rel="noopener">' + esc(s.title) + '</a></li>').join('') + '</ul><p class="tiny muted">Conteúdo original do mIAu, revisado em ' + new Date(LESSON.lastReviewed + 'T12:00').toLocaleDateString('pt-BR') + '.</p>';
 }
 function partsSheet() {
   const ls = lessonState();
@@ -2590,22 +2887,23 @@ function audioSettingsHTML() {
       '<p id="v-status" class="small" role="status" style="margin:8px 0;color:var(--orange-d)"></p><div class="btn-row"><button class="btn btn-sm btn-purple" data-a="au-voice-save">Salvar e testar</button>' + (vc.url ? '<button class="btn btn-sm" data-a="au-voice-remove">Desconectar</button>' : '') + '</div>' +
       '<div class="callout yellow" style="margin-top:12px"><div class="callout-title">Recurso pago</div><p class="small">A voz neural é cobrada pelo serviço de voz, por caractere falado. Sem ela, o app usa a voz do aparelho ou só legendas, sem custo.</p></div></details>';
 }
-function stepSpeech() {
+function stepSpeech() { const st = curStep(), t = stepSpeechBase(); return t && st && st.hint && ui.hint ? t + ' Dica: ' + st.hint : t; }
+function stepSpeechBase() {
   const ls = lessonState(), st = curStep();
   const opts = (q, order) => (order || q.opts.map((_, i) => i)).map((i, n) => 'Opção ' + (n + 1) + ': ' + q.opts[i].t).join('. ');
   const pre = c => '<pre>' + esc(c) + '</pre>';
-  if (st === 'assess') { const a = ls.assess; if (a.phase === 'q') { const q = qById(a.order[a.idx]); return 'Pergunta ' + (a.idx + 1) + '. ' + q.q + (q.code ? ' ' + pre(q.code) : '') + (q.opts ? '. ' + opts(q, a.opt[q.id]) : '. Escreva o que aparece na tela.'); } const b = $('#step-body'); return b ? b.innerHTML : ''; }
+  if (st === 'assess') { const a = ls.assess; if (a.phase === 'q') { const q = qById(a.order[a.idx]); return 'Pergunta ' + (a.idx + 1) + '. ' + q.q + (q.code ? ' ' + pre(q.code) : '') + (q.opts ? '. ' + opts(q, a.opt[q.id]) : q.code ? '. Escreva o que aparece na tela.' : ''); } const b = $('#step-body'); return b ? b.innerHTML : ''; }
   if (st === 'results') { const b = $('#step-body'); return b ? b.innerHTML.split('<h2>Fontes')[0] : ''; }
   switch (st.type) {
-    case 'info': return st.title + '. ' + st.html + (st.illo === 'ipo' ? ' Entrada: código de barras. Processamento: busca o preço. Saída: R$ 4,99.' : st.illo === 'cycle' ? ' Escrever, executar, testar, corrigir, e volta para o começo.' : st.illo === 'langs' ? ' Em Python se escreve print. Em JavaScript, console ponto log.' : st.illo === 'recipe' ? ' Uma receita: pegue 2 ovos. Coloque os ovos na tigela. Misture tudo.' : st.illo === 'fork' ? ' ' + forkSpeech(FORK_FRETE) : '') + (st.after || '');
+    case 'info': return st.title + '. ' + st.html + (st.code ? ' ' + pre(st.code) : '') + (st.illo === 'ipo' ? ' Entrada: código de barras. Processamento: busca o preço. Saída: R$ 4,99.' : st.illo === 'cycle' ? ' Escrever, executar, testar, corrigir, e volta para o começo.' : st.illo === 'langs' ? ' Em Python se escreve print. Em JavaScript, console ponto log.' : st.illo === 'recipe' ? ' Uma receita: pegue 2 ovos. Coloque os ovos na tigela. Misture tudo.' : st.illo === 'fork' ? ' ' + forkSpeech(FORK_FRETE) : '') + (st.after || '');
     case 'terms': return 'Palavras que você vai ouvir muito. ' + st.names.map(n => { const g = GLOSSARY.find(x => x.term === n); return g.term + ', em português, ' + g.tr + '. ' + g.def; }).join(' ');
     case 'visual': return 'Aula visual. Toque no vídeo para assistir. Eu narro cada cena.';
     case 'run': return LESSON.example.title + '. Toque em Executar. O código é: ' + pre((S.exercises[LESSON.example.key] || {}).code || LESSON.example.code);
-    case 'type': return st.q + ' ' + pre(st.code);
+    case 'type': return st.q + (st.code ? ' ' + pre(st.code) : '');
     case 'lines': return 'Código comentado. Toque em cada linha para ver o que ela faz.';
     case 'mcq': return st.q + (st.code ? ' ' + pre(st.code) : '') + '. ' + opts(st);
     case 'order': return st.q + '. Toque nos passos na ordem certa.';
-    case 'fill': return st.q + '. O código é: ' + pre(st.template) + '. Escolha as peças para completar as lacunas.';
+    case 'fill': return st.q + '. ' + (st.lead || 'O código é:') + ' ' + pre(st.template) + '. Escolha as peças para completar as lacunas.';
     case 'match': return st.q + '. Toque num item da esquerda e depois no par dele na direita.';
     case 'bug': return st.q + ' ' + pre(st.lines.join('\n'));
     case 'code': { const ex = EX[st.ex]; return (st.challenge ? 'Hora do desafio. ' : 'Sua vez de programar. ') + ex.prompt + (ex.expectedList ? ' ' + ex.expectedList.map((t, i) => (i + 1) + ': ' + t).join('. ') : ' A tela deve mostrar: ' + ex.expected.replace(/\n/g, ', depois, ')); }
@@ -2813,17 +3111,18 @@ document.addEventListener('click', async e => {
       if (side === 'l') { ui.mLeft = i; ui.mBad = null; refreshLesson(); break; }
       if (ui.mLeft == null) { toast('Toque primeiro num item da esquerda', 'alert'); break; }
       if (ui.mLeft === i) { ui.mDone.push(i); ui.mLeft = null; ui.mBad = null; }
-      else { ui.mErr++; ui.mBad = { l: ui.mLeft, r: i }; ui.mLeft = null; Sfx.play('wrong'); }
+      else { ui.mErr++; ui.mBad = { l: ui.mLeft, r: i }; ui.mLeft = null; Sfx.play('wrong'); announce(st.wrongMsg || 'Esse par não combina. Tente outro.'); }
       if (ui.mDone.length === st.pairs.length) {
         const ss = stepState(st.id), first = ss.tries === 0; ss.tries++; ss.done = true; ss.ok = ui.mErr === 0;
-        if (first) st.concepts.forEach(c => updateConcept(c, ui.mErr === 0 ? 1 : 0.5));
-        const xp = addXP('step:' + st.id, ui.mErr === 0 ? 3 : 1, 'Exercício da Aula ' + LESSON.num); today().ex++; S.flags.exCount = (S.flags.exCount || 0) + 1;
+        if (first) st.concepts.forEach(c => updateConcept(c, ui.mErr === 0 ? (ss.hinted ? 0.6 : 1) : 0.5));
+        const xp = addXP('step:' + st.id, ui.mErr === 0 ? (ss.hinted ? 2 : 3) : 1, 'Exercício da Aula ' + LESSON.num); today().ex++; S.flags.exCount = (S.flags.exCount || 0) + 1;
         ui.fb = { ok: true, title: ui.mErr === 0 ? pick(FB_OK, st.id) : 'Tudo ligado!', msg: ui.mErr === 0 ? (st.okMsg || 'Entrada, processamento e saída: você reconheceu as três partes.') : 'Você chegou lá depois de ' + ui.mErr + ' troca(s). ' + (st.okMsg || 'Entrada chega, processamento trabalha, saída mostra.'), xp };
         save(); checkMissions(); answerFeedback(true);
       }
       refreshLesson(); break;
     }
     case 'check': { gradeMicro(st, microCheck(st)); refreshLesson(); break; }
+    case 'hint': { if (!st || !st.hint || ui.fb) break; Sfx.play('tap'); ui.hint = true; const ss = stepState(st.id); if (ss.tries === 0) { ss.hinted = true; save(); } refreshLesson(); const h = $('#step-hint'); if (h) h.focus(); break; }
     case 'retry': ui.fb = null; ui.sel = null; ui.order = []; ui.fill = []; ui.line = null; ui.text = ''; refreshLesson(); break;
     case 'run-plain': { el.disabled = true; const id = el.dataset.id; const r = await execInto(id, S.exercises[id].code ?? LESSON.example.code, 'python'); el.disabled = false; if (r) { ui.ran = true; refreshLesson(false); } break; }
     case 'reset-plain': { const id = el.dataset.id; setEditor(id, LESSON.example.code); S.exercises[id].code = null; save(); break; }
@@ -2859,7 +3158,7 @@ document.addEventListener('click', async e => {
     case 'a-check': {
       const a2 = ls.assess, q = qById(a2.order[a2.idx]);
       let ok, msg;
-      if (q.type === 'type') { a2.answers[q.id] = ui.text; ok = ui.text.trim().replace(/^["']|["']$/g, '') === q.answer; msg = ok ? q.fbOk : q.fbNo; }
+      if (q.type === 'type') { a2.answers[q.id] = ui.text; ({ ok, msg } = typeResult(q)); }
       else { a2.answers[q.id] = ui.sel; ok = !!q.opts[ui.sel].ok; msg = q.opts[ui.sel].fb; }
       a2.results[q.id] = ok; answerFeedback(ok, { silent: true });
       ui.fb = { ok, reveal: !ok, title: ok ? pick(FB_OK, q.id + ls.attempts) : 'Não foi dessa vez.', msg, answer: ok ? null : (q.type === 'type' ? '<code>' + esc(q.answer) + '</code>' : esc(q.opts.find(o => o.ok).t)), next: 'a-next' };
@@ -2922,7 +3221,7 @@ document.addEventListener('click', async e => {
     /* Revisão */
     case 'rv-check': {
       const q = qById(rv.queue[rv.idx]); let ok, msg;
-      if (q.type === 'type') { ok = ui.text.trim().replace(/^["']|["']$/g, '') === q.answer; msg = ok ? q.fbOk : q.fbNo; } else { ok = !!q.opts[ui.sel].ok; msg = q.opts[ui.sel].fb; }
+      if (q.type === 'type') ({ ok, msg } = typeResult(q)); else { ok = !!q.opts[ui.sel].ok; msg = q.opts[ui.sel].fb; }
       rv.done++; if (ok) rv.right++; answerFeedback(ok, { silent: true });
       reviewCard(q.id, ok); q.concepts.forEach(c => updateConcept(c, ok ? 1 : 0));
       S.flags.reviews = (S.flags.reviews || 0) + 1; today().review++; addXP(null, 3, 'Cartão revisado');
